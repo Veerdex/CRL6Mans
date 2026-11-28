@@ -95,7 +95,7 @@ export function TournamentJoinCard({
   return (
     <div
       onClick={linkHref ? () => router.push(linkHref) : undefined}
-      className={`relative aspect-video overflow-hidden rounded-xl border transition-all duration-200 ${linkHref ? "cursor-pointer hover:-translate-y-1 hover:shadow-[0_10px_28px_-8px_rgba(232,138,36,0.4)]" : ""} ${
+      className={`relative aspect-video overflow-hidden rounded-xl border transition-all duration-200 ${linkHref ? "cursor-pointer hover:shadow-[0_10px_28px_-8px_rgba(232,138,36,0.4)]" : ""} ${
         backgroundUrl ? "" : "bg-zinc-900"
       } ${
         joined
