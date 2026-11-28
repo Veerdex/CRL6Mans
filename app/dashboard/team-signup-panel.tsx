@@ -171,9 +171,21 @@ export function TeamSignupPanel({
         {myTeam && (
           <button
             onClick={(e) => { e.stopPropagation(); setTeamOpen(true); }}
-            className="px-4 py-2 rounded-lg text-[21px] font-semibold transition-colors bg-blue-600 hover:bg-blue-500 text-white"
+            aria-haspopup="dialog"
+            className="group flex flex-col items-center gap-0.5 px-4 py-2 rounded-lg border border-blue-400/60 bg-gradient-to-b from-blue-500 to-blue-700 text-white shadow-[0_4px_14px_-4px_rgba(59,130,246,0.7),inset_0_1px_0_rgba(255,255,255,0.25)] ring-1 ring-black/20 transition-all duration-150 hover:-translate-y-0.5 hover:from-blue-400 hover:to-blue-600 hover:shadow-[0_8px_20px_-6px_rgba(59,130,246,0.9),inset_0_1px_0_rgba(255,255,255,0.3)] active:translate-y-0 active:shadow-[inset_0_2px_4px_rgba(0,0,0,0.3)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-300"
           >
-            Team
+            <span className="flex items-center gap-1.5 text-[21px] font-semibold leading-tight">
+              <svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true" className="w-5 h-5">
+                <path d="M7 8a3 3 0 1 0 0-6 3 3 0 0 0 0 6Zm7.5 1a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5ZM1.6 15.1A5.5 5.5 0 0 1 12.4 15.1a1 1 0 0 1-.6 1.2A11 11 0 0 1 7 17.5a11 11 0 0 1-4.8-1.2 1 1 0 0 1-.6-1.2Zm12.9 1.4h.1a9 9 0 0 0 3.2-.8 1 1 0 0 0 .6-1 4.5 4.5 0 0 0-6.5-3.6 7 7 0 0 1 2.6 5.4Z" />
+              </svg>
+              My Team
+              <svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true" className="w-4 h-4 transition-transform group-hover:translate-x-0.5">
+                <path fillRule="evenodd" d="M7.2 14.8a.75.75 0 0 1 0-1.06L10.94 10 7.2 6.26a.75.75 0 1 1 1.06-1.06l4.27 4.27a.75.75 0 0 1 0 1.06l-4.27 4.27a.75.75 0 0 1-1.06 0Z" clipRule="evenodd" />
+              </svg>
+            </span>
+            <span className="text-[12px] font-medium text-blue-100/90 tabular-nums">
+              {myTeam.members.filter((m) => m.status === "accepted").length}/{teamSize} · Manage
+            </span>
           </button>
         )}
         <div className="flex flex-col items-center text-center bg-zinc-800/60 border border-amber-700/40 rounded-lg px-3 py-1.5 min-w-[90px]">
