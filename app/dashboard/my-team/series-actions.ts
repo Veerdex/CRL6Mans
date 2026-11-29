@@ -148,6 +148,8 @@ export async function uploadGameReplay(
   gameNumber = 1,
 ): Promise<{
   homeTeamWon?: boolean;
+  homeGoals?: number;
+  awayGoals?: number;
   replayId?: string | null;
   stats?: AnalyzedGameStat[];
   unmatchedNames?: string[];
@@ -199,6 +201,8 @@ export async function uploadGameReplay(
 
   return {
     homeTeamWon: analysis.homeTeamWon,
+    homeGoals: analysis.homeGoals,
+    awayGoals: analysis.awayGoals,
     replayId: analysis.replayId,
     stats: analysis.stats,
     unmatchedNames: analysis.unmatchedNames,

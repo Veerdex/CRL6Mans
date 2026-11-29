@@ -32,6 +32,8 @@ import type { PlayerStat } from "@/app/lib/replay-parser";
 
 export type GameAnalysis = {
   homeTeamWon: boolean;
+  homeGoals: number;
+  awayGoals: number;
   replayId: string | null;
   stats: AnalyzedGameStat[];
   unmatchedNames: string[];
@@ -272,9 +274,9 @@ export async function analyzeGameReplay(args: {
 
   const blueIsHome = blueIsHomeHits >= blueIsAwayHits;
 
-  const homeTeamWon = blueIsHome
-    ? replayData.team0Score > replayData.team1Score
-    : replayData.team1Score > replayData.team0Score;
+  const homeGoals = blueIsHome ? replayData.team0Score : replayData.team1Score;
+  const awayGoals = blueIsHome ? replayData.team1Score : replayData.team0Score;
+  const homeTeamWon = homeGoals > awayGoals;
 
   // Each replay player must resolve to a distinct registered player.
   const resolvedIds = activePlayers
@@ -309,7 +311,7 @@ export async function analyzeGameReplay(args: {
     demoed: p.demoed,
   }));
 
-  return { homeTeamWon, replayId: replayData.replayId, stats, unmatchedNames, activePlayers };
+  return { homeTeamWon, homeGoals, awayGoals, replayId: replayData.replayId, stats, unmatchedNames, activePlayers };
 }
 
 // The write half: the certification row, the discrepancy rows beneath it, and

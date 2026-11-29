@@ -55,7 +55,7 @@ type SlotState =
   | { status: "locked" }
   | { status: "waiting" }
   | { status: "analyzing" }
-  | { status: "done"; homeWon: boolean; replayId: string | null; stats: AnalyzedGameStat[]; unmatchedNames: string[] }
+  | { status: "done"; homeWon: boolean; homeGoals: number; awayGoals: number; replayId: string | null; stats: AnalyzedGameStat[]; unmatchedNames: string[] }
   | { status: "error"; message: string };
 
 interface Props {
@@ -1053,6 +1053,8 @@ export function SeriesReplayPanel({
         next[slotIndex] = {
           status: "done",
           homeWon: result.homeTeamWon!,
+          homeGoals: result.homeGoals ?? 0,
+          awayGoals: result.awayGoals ?? 0,
           replayId: result.replayId ?? null,
           stats: result.stats ?? [],
           unmatchedNames: result.unmatchedNames ?? [],
@@ -1505,11 +1507,15 @@ export function SeriesReplayPanel({
                 )}
 
                 {isDone && (() => {
-                  const s = slot as { status: "done"; homeWon: boolean; unmatchedNames: string[] };
+                  const s = slot as Extract<SlotState, { status: "done" }>;
                   const winner = s.homeWon ? homeTeam : awayTeam!;
+                  const [winGoals, loseGoals] = s.homeWon ? [s.homeGoals, s.awayGoals] : [s.awayGoals, s.homeGoals];
                   return (
                     <>
-                      <span className="flex-1 text-xs text-zinc-300">{winner.name} won</span>
+                      <span className="flex-1 text-xs text-zinc-300">
+                        {winner.name} won{" "}
+                        <span className="font-semibold tabular-nums text-white">{winGoals}–{loseGoals}</span>
+                      </span>
                       {s.unmatchedNames.length > 0 && (
                         <span className={`text-[10px] font-bold px-2 py-0.5 rounded shrink-0 ${
                           replayAnalysisMode === "strict"
