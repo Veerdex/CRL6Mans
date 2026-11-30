@@ -7,6 +7,7 @@ import {
   applySeriesResult,
   fantasyPoints,
   projectedFantasyPoints,
+  toThreeVsThree,
   FP_BASELINE_RV,
   SERIES_PLAYED_CAP,
 } from "../app/lib/rv-adjustment";
@@ -125,4 +126,21 @@ test("a first entry is measured against the rating a seeded adjustment was earne
 test("an entry that still leaves no MMR on file keeps the basis untouched", () => {
   const seeded = { ...UNSET, rv_adjustment: 100, rv_adjustment_basis: 1500 };
   assert.equal(adjustmentAfterMmrEdit(seeded, UNSET), 100);
+});
+
+// November 2026 2v2 tournament league averages per game (84 player-games).
+const NOV_2V2_AVERAGE = { score: 548.9, goals: 1.405, assists: 0.821, saves: 2.202, shots: 4.131 };
+
+test("an average 2v2 line reads as roughly the 3v3 baseline, not a big overperformance", () => {
+  const raw = fantasyPoints(NOV_2V2_AVERAGE);
+  const scaled = fantasyPoints(toThreeVsThree(NOV_2V2_AVERAGE, 2));
+  const baseline = projectedFantasyPoints(FP_BASELINE_RV, null);
+  assert.ok(raw > baseline * 1.4, `raw 2v2 FP ${raw} should overshoot the 3v3 baseline ${baseline}`);
+  assert.ok(Math.abs(scaled - baseline) < 0.15, `scaled 2v2 FP ${scaled} should sit near ${baseline}`);
+});
+
+test("toThreeVsThree leaves 3v3 alone and keeps other fields", () => {
+  const line = { ...NOV_2V2_AVERAGE, games: 4 };
+  assert.deepEqual(toThreeVsThree(line, 3), line);
+  assert.equal(toThreeVsThree(line, 2).games, 4);
 });

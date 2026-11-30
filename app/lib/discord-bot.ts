@@ -6,7 +6,7 @@ import { isModerator, isDirector, isCEO, isCurrentlyKicked, getStaffRole, hasMfa
 import { clearSeasonPool, restoreSeasonPool } from "./season-pool";
 import { pushToAllApproved, pushToTeam, pushToAdmins, pushToDiscordIds } from "./push";
 import { isActiveTournamentTest, isTestTournament, isTestEventActive } from "./test-tournament";
-import { applySeriesResult, fantasyPoints, projectedFantasyPoints, type StatTotals } from "./rv-adjustment";
+import { applySeriesResult, fantasyPoints, projectedFantasyPoints, toThreeVsThree, type StatTotals } from "./rv-adjustment";
 import { matchupMultiplier, seriesWinChance } from "./fantasy-pool";
 import { creditFantasySlots } from "./fantasy-credits";
 import { ptDate, ptWallToUtc } from "./pt-time";
@@ -5311,7 +5311,7 @@ export async function applyStatsRvUpdate(matchId: string): Promise<void> {
   for (const t of thisMatch.values()) t.games = t.gameNumbers.size;
 
   const ids = [...thisMatch.keys()];
-  const [{ data: players }, allTime, { data: matchRow }, bestOf] = await Promise.all([
+  const [{ data: players }, allTime, { data: matchRow }, bestOf, teamSize] = await Promise.all([
     supabaseAdmin
       .from("players")
       .select("id, team_id, peak_2v2, current_2v2, peak_3v3, current_3v3, rv_adjustment, rv_series_played")
@@ -5319,6 +5319,7 @@ export async function applyStatsRvUpdate(matchId: string): Promise<void> {
     fetchAllTimeTotals(),
     supabaseAdmin.from("matches").select("home_team_id, away_team_id").eq("id", matchId).maybeSingle(),
     getBestOfForMatch(matchId),
+    resolveTeamSize(),
   ]);
 
   // The same roster ratings the stats-mode prediction uses, read before any of
@@ -5347,16 +5348,19 @@ export async function applyStatsRvUpdate(matchId: string): Promise<void> {
   for (const p of players ?? []) {
     const match = thisMatch.get(p.id)!;
     // fetchAllTimeTotals already holds this match's rows; the projection has to
-    // be what the player was expected to do before playing it.
+    // be what the player was expected to do before playing it. Everything is in
+    // 3v3 terms, the scale the projection was fitted on, so a 2v2 series isn't
+    // read as every player outperforming their RV.
     const total = allTime.get(p.id);
+    const played = toThreeVsThree(match, teamSize);
     const history: StatTotals | null = total
       ? {
           games: Math.max(0, total.games - match.games),
-          score: total.score - match.score,
-          goals: total.goals - match.goals,
-          assists: total.assists - match.assists,
-          saves: total.saves - match.saves,
-          shots: total.shots - match.shots,
+          score: total.equiv.score - played.score,
+          goals: total.equiv.goals - played.goals,
+          assists: total.equiv.assists - played.assists,
+          saves: total.equiv.saves - played.saves,
+          shots: total.equiv.shots - played.shots,
           scoreGames: Math.max(0, total.games - match.games - (total.scorelessGames ?? 0)),
         }
       : null;
@@ -5365,11 +5369,11 @@ export async function applyStatsRvUpdate(matchId: string): Promise<void> {
     const predicted =
       projectedFantasyPoints(calculatedRatingFromRow(p), history?.games ? history : null) * multiplierFor(p.team_id);
     const actual = fantasyPoints({
-      score: match.score / match.games,
-      goals: match.goals / match.games,
-      assists: match.assists / match.games,
-      saves: match.saves / match.games,
-      shots: match.shots / match.games,
+      score: played.score / match.games,
+      goals: played.goals / match.games,
+      assists: played.assists / match.games,
+      saves: played.saves / match.games,
+      shots: played.shots / match.games,
     });
     const before = Number(p.rv_adjustment ?? 0);
     const next = applySeriesResult(

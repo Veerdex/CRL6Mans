@@ -4,6 +4,7 @@ import { fetchAllRows } from "@/app/lib/paginate";
 import { isTestEventActive } from "@/app/lib/test-tournament";
 import { normalizeTeamSize, resolveTeamSize, DEFAULT_TEAM_SIZE } from "@/app/lib/team-size";
 import { mvpPointsOf } from "@/app/lib/stats-math";
+import { toThreeVsThree, type StatLine } from "@/app/lib/rv-adjustment";
 
 type ScoreboardTotals = {
   games: number;
@@ -21,10 +22,16 @@ export type CareerTotals = ScoreboardTotals & {
   mvpPoints: number;
   /** Seeded games from events that recorded no score. Not counted in any display. */
   scorelessGames?: number;
+  /**
+   * The same totals with each format scaled to its 3v3 equivalent, for the RV
+   * projection (rv-adjustment), which was fitted on 3v3. Never displayed.
+   */
+  equiv: StatLine;
 };
 
 export const ZERO_CAREER_TOTALS: CareerTotals = {
   games: 0, goals: 0, assists: 0, saves: 0, shots: 0, score: 0, demos: 0, demoed: 0, mvpPoints: 0,
+  equiv: { score: 0, goals: 0, assists: 0, saves: 0, shots: 0 },
 };
 const ZERO = ZERO_CAREER_TOTALS;
 
@@ -46,6 +53,14 @@ function addTotals(t: CareerTotals, s: ScoreboardTotals, teamSize: number) {
   t.demos += s.demos;
   t.demoed += s.demoed;
   t.mvpPoints += mvpPointsOf(s, teamSize, s.games);
+  const e = toThreeVsThree(s, teamSize);
+  t.equiv = {
+    score: t.equiv.score + e.score,
+    goals: t.equiv.goals + e.goals,
+    assists: t.equiv.assists + e.assists,
+    saves: t.equiv.saves + e.saves,
+    shots: t.equiv.shots + e.shots,
+  };
 }
 
 function fetchLiveRows() {

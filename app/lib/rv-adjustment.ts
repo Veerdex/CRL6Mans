@@ -36,6 +36,32 @@ export type StatTotals = StatLine & { games: number; scoreGames?: number };
 
 const STATS = ["score", "goals", "assists", "saves", "shots"] as const;
 
+// The projection above was fitted on 3v3, so a stat line from another format is
+// scaled to its 3v3 equivalent before it is compared or blended. A 2v2 player
+// takes half the team's play rather than a third, so every stat runs about 1.5×
+// (⅔ undoes it), and goals inflate further with one fewer defender (another
+// ×0.8 — the same calibration as the 2v2 MVP weights in stats-math). Measured on
+// the November 2026 2v2 tournament against Summer League: score 1.52×, goals
+// 1.84×, assists 1.46×, saves 1.50×, shots 1.55×. 1v1 has no data and takes ⅓.
+const FORMAT_STAT_SCALE: Record<number, StatLine> = {
+  3: { score: 1, goals: 1, assists: 1, saves: 1, shots: 1 },
+  2: { score: 2 / 3, goals: (2 / 3) * 0.8, assists: 2 / 3, saves: 2 / 3, shots: 2 / 3 },
+  1: { score: 1 / 3, goals: 1 / 3, assists: 1 / 3, saves: 1 / 3, shots: 1 / 3 },
+};
+
+/** A stat line (per game or totals) from `teamSize` games, in 3v3 terms. */
+export function toThreeVsThree<T extends StatLine>(s: T, teamSize: number): T {
+  const k = FORMAT_STAT_SCALE[teamSize] ?? FORMAT_STAT_SCALE[3];
+  return {
+    ...s,
+    score: s.score * k.score,
+    goals: s.goals * k.goals,
+    assists: s.assists * k.assists,
+    saves: s.saves * k.saves,
+    shots: s.shots * k.shots,
+  };
+}
+
 export function fantasyPoints(s: StatLine): number {
   return (s.score + 250 * s.goals + 85 * s.assists + 60 * s.saves + 10 * s.shots) / 660;
 }
