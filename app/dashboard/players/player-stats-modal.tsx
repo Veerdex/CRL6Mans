@@ -13,6 +13,7 @@ export type StatAgg = {
   totalSaves: number;
   totalShots: number;
   totalScore: number;
+  mvpPoints: number;
 };
 
 function StatCard({ label, value }: { label: string; value: string }) {

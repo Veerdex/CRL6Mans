@@ -197,6 +197,11 @@ The two unflagged `pushToAllApproved` sites (`league-actions.ts` "Season Signups
 
 For the same reason `fetchAllTimeTotals` excludes the live rows during a test event — for staff too, since All Time is the permanent record and a test's numbers are real only under Current Event. The Stats page's Current Event toggle and the Players page's list and stat columns are staff-only while a test tournament runs; neither page is an event tab, so the nav hiding doesn't cover them.
 
+### MVP is format-weighted
+A 2v2 player touches the ball more, so the same raw sheet is worth less there. `FORMAT_WEIGHTS` in `app/lib/stats-math.ts` sets a goal bonus and divisor per team size, calibrated so a typical player scores about 1.1 in either format. Every MVP reads `mvpScore({ games, mvpPoints })`, where `mvpPoints` is a numerator weighted per game by that game's format. It is additive, which is the only reason a career mixing 2v2 and 3v3 can be averaged at all.
+- `player_career_stats` keeps one row per `(player_id, team_size)` (`scripts/career-stats-team-size-migration.sql`). `rollUpCareerStats` tags the fold with `resolveTeamSize()`, which is correct only because it runs inside `resetSeason`, before the teardown puts `team_size` back to the default. Seeded seasons are all 3v3.
+- Live surfaces (Stats Current Event, Players, `computeTopStats`) weight by the live `team_size`. Archives record `meta.teamSize`; older ones fall back through `archiveTeamSize` to the largest roster.
+
 ### Archiving a test tournament
 `completeTournament` writes `summary` + `full_archive` for a **test** tournament on the same terms as a real one, so staff can export it afterwards — there is no second chance, since the `resetSeason()` on the next line deletes the matches and rosters both are derived from. The branch differs in exactly two things:
 - The row keeps **`hidden_from_home: true`**. That — not `is_test` — is what Podium (`podium/page.tsx`), the Podium nav link (`layout-data.ts`) and the dashboard's past-events filter all read, so containment holds for staff too.

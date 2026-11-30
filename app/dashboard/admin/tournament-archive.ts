@@ -8,6 +8,7 @@ import { isDirectorVerified } from "@/app/lib/players";
 import { supabaseAdmin } from "@/app/lib/supabase";
 import { displayRatingFromRow } from "@/app/lib/rating";
 import { fetchAllRows } from "@/app/lib/paginate";
+import { resolveTeamSize } from "@/app/lib/team-size";
 import { attachForfeits } from "@/app/lib/forfeits";
 import { computePlacementTiers, placementsFromTiers } from "@/app/lib/placement";
 import { prizePoolTotal } from "@/app/lib/career-points";
@@ -33,6 +34,8 @@ export type TournamentArchive = {
     prize3rd4th: number | null;
     /** f for the career-points formula: 3rd-4th pays two teams, so it counts twice. */
     prizePool: number;
+    /** Absent on archives taken before it was recorded; read it through archiveTeamSize. */
+    teamSize?: number;
     startedAt: string | null;
     endedAt: string | null;
   };
@@ -121,7 +124,7 @@ export type ArchiveMeta = {
  * Must run BEFORE resetSeason()/completeSeason() wipe matches and teams.
  */
 export async function computeFullArchive(meta: ArchiveMeta): Promise<TournamentArchive> {
-  const [allTeams, allMatchRows, allPlayers, allStats] = await Promise.all([
+  const [allTeams, allMatchRows, allPlayers, allStats, teamSize] = await Promise.all([
     fetchAllRows((from, to) =>
       supabaseAdmin.from("teams").select("id, name, logo_url, wins, losses").order("id").range(from, to)
     ),
@@ -152,6 +155,7 @@ export async function computeFullArchive(meta: ArchiveMeta): Promise<TournamentA
         .order("player_id")
         .range(from, to)
     ),
+    resolveTeamSize(),
   ]);
 
   // The flag is attached here rather than selected above, so a snapshot taken
@@ -264,6 +268,7 @@ export async function computeFullArchive(meta: ArchiveMeta): Promise<TournamentA
       prize2nd: meta.prize2nd,
       prize3rd4th: meta.prize3rd4th,
       prizePool: prizePoolTotal(meta.prize1st, meta.prize2nd, meta.prize3rd4th),
+      teamSize,
       startedAt: meta.startedAt,
       endedAt: meta.endedAt,
     },

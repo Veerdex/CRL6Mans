@@ -2,8 +2,10 @@ import "server-only";
 import { supabaseAdmin } from "@/app/lib/supabase";
 import { fetchAllRows } from "@/app/lib/paginate";
 import { isTestEventActive } from "@/app/lib/test-tournament";
+import { normalizeTeamSize, resolveTeamSize, DEFAULT_TEAM_SIZE } from "@/app/lib/team-size";
+import { mvpPointsOf } from "@/app/lib/stats-math";
 
-export type CareerTotals = {
+type ScoreboardTotals = {
   games: number;
   goals: number;
   assists: number;
@@ -12,11 +14,19 @@ export type CareerTotals = {
   score: number;
   demos: number;
   demoed: number;
+};
+
+export type CareerTotals = ScoreboardTotals & {
+  /** Format-weighted MVP numerator — see MvpTotals in stats-math. */
+  mvpPoints: number;
   /** Seeded games from events that recorded no score. Not counted in any display. */
   scorelessGames?: number;
 };
 
-const ZERO: CareerTotals = { games: 0, goals: 0, assists: 0, saves: 0, shots: 0, score: 0, demos: 0, demoed: 0 };
+export const ZERO_CAREER_TOTALS: CareerTotals = {
+  games: 0, goals: 0, assists: 0, saves: 0, shots: 0, score: 0, demos: 0, demoed: 0, mvpPoints: 0,
+};
+const ZERO = ZERO_CAREER_TOTALS;
 
 type LiveRow = {
   player_id: string;
@@ -24,7 +34,19 @@ type LiveRow = {
   demos: number | null; demoed: number | null;
 };
 
-type CareerRow = CareerTotals & { player_id: string };
+type CareerRow = ScoreboardTotals & { player_id: string; team_size: number };
+
+function addTotals(t: CareerTotals, s: ScoreboardTotals, teamSize: number) {
+  t.games += s.games;
+  t.goals += s.goals;
+  t.assists += s.assists;
+  t.saves += s.saves;
+  t.shots += s.shots;
+  t.score += s.score;
+  t.demos += s.demos;
+  t.demoed += s.demoed;
+  t.mvpPoints += mvpPointsOf(s, teamSize, s.games);
+}
 
 function fetchLiveRows() {
   return fetchAllRows<LiveRow>((from, to) =>
@@ -38,40 +60,44 @@ function fetchLiveRows() {
   );
 }
 
-function addRow(t: CareerTotals, r: LiveRow) {
-  t.games += 1;
-  t.goals += r.goals;
-  t.assists += r.assists;
-  t.saves += r.saves;
-  t.shots += r.shots;
-  t.score += r.score;
-  t.demos += r.demos ?? 0;
-  t.demoed += r.demoed ?? 0;
+function addRow(t: CareerTotals, r: LiveRow, teamSize: number) {
+  addTotals(
+    t,
+    {
+      games: 1, goals: r.goals, assists: r.assists, saves: r.saves, shots: r.shots, score: r.score,
+      demos: r.demos ?? 0, demoed: r.demoed ?? 0,
+    },
+    teamSize,
+  );
 }
 
 /**
- * Fold every live player_game_stats row into the permanent all-time table.
+ * Fold every live player_game_stats row into the permanent all-time table, under
+ * the live event's format — MVP weighs formats differently, so a player has one
+ * row per team size.
  *
  * Must run immediately before resetSeason() deletes `matches`:
  * player_game_stats.match_id cascades on that delete, so once the matches are
  * gone the event's stats are unrecoverable. Consumed rows are deleted here so a
- * reset that throws part-way and gets retried cannot double-count them.
+ * reset that throws part-way and gets retried cannot double-count them. It must
+ * also run before the teardown resets league_settings.team_size.
  */
 export async function rollUpCareerStats(): Promise<void> {
-  const rows = await fetchLiveRows();
+  const [rows, teamSize] = await Promise.all([fetchLiveRows(), resolveTeamSize()]);
   if (!rows.length) return;
 
   const byPlayer = new Map<string, CareerTotals>();
   for (const r of rows) {
     let t = byPlayer.get(r.player_id);
     if (!t) byPlayer.set(r.player_id, (t = { ...ZERO }));
-    addRow(t, r);
+    addRow(t, r, teamSize);
   }
   const playerIds = [...byPlayer.keys()];
 
   const { data: existing } = await supabaseAdmin
     .from("player_career_stats")
-    .select("player_id, games, goals, assists, saves, shots, score, demos, demoed")
+    .select("player_id, team_size, games, goals, assists, saves, shots, score, demos, demoed")
+    .eq("team_size", teamSize)
     .in("player_id", playerIds);
   const priorById = new Map((existing ?? []).map((e: CareerRow) => [e.player_id, e]));
 
@@ -79,6 +105,7 @@ export async function rollUpCareerStats(): Promise<void> {
     const p = priorById.get(playerId);
     return {
       player_id: playerId,
+      team_size: teamSize,
       games: (p?.games ?? 0) + t.games,
       goals: (p?.goals ?? 0) + t.goals,
       assists: (p?.assists ?? 0) + t.assists,
@@ -93,13 +120,13 @@ export async function rollUpCareerStats(): Promise<void> {
 
   const { error } = await supabaseAdmin
     .from("player_career_stats")
-    .upsert(merged, { onConflict: "player_id" });
+    .upsert(merged, { onConflict: "player_id,team_size" });
   if (error) throw new Error(error.message);
 
   await supabaseAdmin.from("player_game_stats").delete().in("player_id", playerIds);
 }
 
-type SeededRow = CareerTotals & { discord_id: string };
+type SeededRow = ScoreboardTotals & { discord_id: string };
 
 /**
  * Scoreboard totals for seasons that finished before the site existed, seeded by
@@ -149,51 +176,42 @@ async function resolvePlayerIds(discordIds: string[]): Promise<Map<string, strin
  */
 export async function fetchAllTimeTotals(): Promise<Map<string, CareerTotals>> {
   const includeLive = !(await isTestEventActive());
-  const [career, live, seeded] = await Promise.all([
+  const [career, live, seeded, liveTeamSize] = await Promise.all([
     fetchAllRows<CareerRow>((from, to) =>
       supabaseAdmin
         .from("player_career_stats")
-        .select("player_id, games, goals, assists, saves, shots, score, demos, demoed")
+        .select("id, player_id, team_size, games, goals, assists, saves, shots, score, demos, demoed")
         .not("player_id", "is", null)
-        .order("player_id")
+        .order("id")
         .range(from, to)
     ),
     includeLive ? fetchLiveRows() : Promise.resolve([] as LiveRow[]),
     fetchSeededRows(),
+    resolveTeamSize(),
   ]);
 
   const totals = new Map<string, CareerTotals>();
-  for (const c of career) {
-    totals.set(c.player_id, {
-      games: c.games, goals: c.goals, assists: c.assists, saves: c.saves,
-      shots: c.shots, score: c.score, demos: c.demos, demoed: c.demoed,
-    });
-  }
+  const totalsOf = (playerId: string) => {
+    let t = totals.get(playerId);
+    if (!t) totals.set(playerId, (t = { ...ZERO }));
+    return t;
+  };
 
+  for (const c of career) addTotals(totalsOf(c.player_id), c, normalizeTeamSize(c.team_size));
+
+  // Every seeded season was a 3v3 Summer League.
   if (seeded.length) {
     const playerIds = await resolvePlayerIds([...new Set(seeded.map((s) => s.discord_id))]);
     for (const s of seeded) {
       const playerId = playerIds.get(s.discord_id);
       if (!playerId) continue;
-      let t = totals.get(playerId);
-      if (!t) totals.set(playerId, (t = { ...ZERO }));
-      t.games += s.games;
-      t.goals += s.goals;
-      t.assists += s.assists;
-      t.saves += s.saves;
-      t.shots += s.shots;
-      t.score += s.score;
-      t.demos += s.demos;
-      t.demoed += s.demoed;
+      const t = totalsOf(playerId);
+      addTotals(t, s, DEFAULT_TEAM_SIZE);
       if (s.games > 0 && s.score === 0) t.scorelessGames = (t.scorelessGames ?? 0) + s.games;
     }
   }
 
-  for (const r of live) {
-    let t = totals.get(r.player_id);
-    if (!t) totals.set(r.player_id, (t = { ...ZERO }));
-    addRow(t, r);
-  }
+  for (const r of live) addRow(totalsOf(r.player_id), r, liveTeamSize);
   return totals;
 }
 

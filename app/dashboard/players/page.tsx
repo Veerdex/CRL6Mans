@@ -5,7 +5,10 @@ import { supabaseAdmin } from "@/app/lib/supabase";
 import { type Player } from "@/app/lib/players";
 import { displayRatingFromRow } from "@/app/lib/rating";
 import { hidesActiveTestTournament } from "@/app/lib/test-tournament";
+import { resolveTeamSize } from "@/app/lib/team-size";
+import { mvpPointsOf } from "@/app/lib/stats-math";
 import PlayersList from "./players-list";
+import type { StatAgg } from "./player-stats-modal";
 import { SponsoredByLine } from "@/app/dashboard/sponsored-by-line";
 export default async function PlayersPage() {
   const cookieStore = await cookies();
@@ -20,7 +23,7 @@ export default async function PlayersPage() {
   // stats are on a tab nobody thought to hide.
   const hidden = await hidesActiveTestTournament(session.userId);
 
-  const [{ data: playersRaw }, { data: teams }, { data: statsRaw }] = await Promise.all([
+  const [{ data: playersRaw }, { data: teams }, { data: statsRaw }, teamSize] = await Promise.all([
     supabaseAdmin
       .from("players")
       .select(
@@ -33,6 +36,7 @@ export default async function PlayersPage() {
       .from("player_game_stats")
       .select("player_id, goals, assists, saves, shots, score")
       .not("player_id", "is", null),
+    resolveTeamSize(),
   ]);
 
   const ratingOf = (p: Player) => displayRatingFromRow(p);
@@ -41,11 +45,10 @@ export default async function PlayersPage() {
   const teamNames: Record<string, string> = {};
   teams?.forEach((t) => { teamNames[t.id] = t.name; });
 
-  type StatAgg = { games: number; totalGoals: number; totalAssists: number; totalSaves: number; totalShots: number; totalScore: number };
   const statsByPlayer: Record<string, StatAgg> = {};
   for (const r of (hidden ? [] : (statsRaw ?? [])) as { player_id: string; goals: number; assists: number; saves: number; shots: number; score: number }[]) {
     if (!r.player_id) continue;
-    const prev = statsByPlayer[r.player_id] ?? { games: 0, totalGoals: 0, totalAssists: 0, totalSaves: 0, totalShots: 0, totalScore: 0 };
+    const prev = statsByPlayer[r.player_id] ?? { games: 0, totalGoals: 0, totalAssists: 0, totalSaves: 0, totalShots: 0, totalScore: 0, mvpPoints: 0 };
     statsByPlayer[r.player_id] = {
       games:        prev.games        + 1,
       totalGoals:   prev.totalGoals   + r.goals,
@@ -53,6 +56,7 @@ export default async function PlayersPage() {
       totalSaves:   prev.totalSaves   + r.saves,
       totalShots:   prev.totalShots   + r.shots,
       totalScore:   prev.totalScore   + r.score,
+      mvpPoints:    prev.mvpPoints    + mvpPointsOf(r, teamSize),
     };
   }
 

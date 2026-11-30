@@ -10,7 +10,8 @@ import { aggregatePlayerGameStats, type StatAggregationInput } from "@/app/lib/p
 import type { PlayerStatRow } from "./stats-table";
 import { StatsView } from "./stats-view";
 import { SponsoredByLine } from "@/app/dashboard/sponsored-by-line";
-import { MVP_EQUATION } from "@/app/lib/stats-math";
+import { MVP_EQUATION_LINES } from "@/app/lib/stats-math";
+import { resolveTeamSize } from "@/app/lib/team-size";
 
 type PlayerRow = { id: string; discord_id: string | null; username: string; display_name: string | null; team_id: string | null };
 
@@ -37,7 +38,7 @@ export default async function StatsPage() {
   const session = await decrypt(cookieStore.get("session")?.value);
   if (!session?.userId) redirect("/login");
 
-  const [statsRaw, playersRaw, teamsRaw, allTimeTotals, showToggle, careerPointsById] = await Promise.all([
+  const [statsRaw, playersRaw, teamsRaw, allTimeTotals, showToggle, careerPointsById, teamSize] = await Promise.all([
     fetchAllRows<{
       player_id: string; goals: number; assists: number; saves: number; shots: number;
       score: number; demos: number; demoed: number;
@@ -64,6 +65,7 @@ export default async function StatsPage() {
     fetchAllTimeTotals(),
     showEventToggle(session.userId),
     fetchAllCareerPoints(),
+    resolveTeamSize(),
   ]);
 
   const teamNames = Object.fromEntries(teamsRaw.map((t) => [t.id, t.name]));
@@ -75,6 +77,7 @@ export default async function StatsPage() {
     .map((r) => {
       const player = playerMap[r.player_id];
       return {
+        teamSize,
         key: r.player_id,
         discordId: player.discord_id,
         username: player.username,
@@ -106,6 +109,7 @@ export default async function StatsPage() {
         totalScore: t.score,
         totalDemos: t.demos,
         totalDemoed: t.demoed,
+        mvpPoints: t.mvpPoints,
         careerPoints: (player.discord_id && careerPointsById.get(player.discord_id)) || 0,
       };
     });
@@ -119,9 +123,11 @@ export default async function StatsPage() {
       {/* Nothing to switch to with no event in progress — the page falls back
           to all-time only. */}
       <StatsView currentRows={currentRows} allTimeRows={allTimeRows} showToggle={showToggle} />
-      <p className="mt-3 text-xs text-zinc-700">
-        {MVP_EQUATION}
-      </p>
+      <div className="mt-3 space-y-0.5 text-xs text-zinc-500">
+        {MVP_EQUATION_LINES.map((line) => (
+          <p key={line}>{line}</p>
+        ))}
+      </div>
     </div>
   );
 }

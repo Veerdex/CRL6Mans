@@ -19,7 +19,7 @@ import { StatsTable } from "@/app/dashboard/stats/stats-table";
 import { aggregatePlayerGameStats, type StatAggregationInput } from "@/app/lib/player-stat-aggregation";
 import { LocalTime } from "@/app/dashboard/local-time";
 import type { TournamentArchive } from "../tournament-archive";
-import { ARCHIVE_SCHEMA_VERSION } from "../archive-schema";
+import { ARCHIVE_SCHEMA_VERSION, archiveTeamSize } from "../archive-schema";
 import { toDbMatch, toTeamMap, toHybridTeamMap, toGroupMatches, buildArchiveTeamTitles } from "./archive-mappers";
 import { ArchiveRosterGrid } from "./archive-roster-grid";
 import { TeamViewerDisabled } from "@/app/dashboard/profile-viewer";
@@ -196,7 +196,9 @@ function buildTabs(archive: TournamentArchive): SeasonTab[] {
     content: <ArchiveRosterGrid teams={archive.teams} />,
   });
 
+  const teamSize = archiveTeamSize(archive);
   const statInputs: StatAggregationInput[] = archive.playerGameStats.map((s) => ({
+    teamSize,
     key: s.username,
     // The archive's stat snapshot is denormalized by username only.
     discordId: null,

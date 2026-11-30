@@ -4,8 +4,11 @@
 // the archive's playerGameStats).
 
 import type { PlayerStatRow } from "@/app/dashboard/stats/stats-table";
+import { mvpPointsOf } from "@/app/lib/stats-math";
 
+/** One game's row. teamSize is the format it was played in, which MVP weighs. */
 export type StatAggregationInput = {
+  teamSize: number;
   key: string; // grouping identity — player_id for live queries, username for archive data
   discordId: string | null;
   username: string;
@@ -34,6 +37,7 @@ export function aggregatePlayerGameStats(rows: StatAggregationInput[]): PlayerSt
     totalDemos: number;
     totalDemoed: number;
     games: number;
+    mvpPoints: number;
   };
 
   const aggMap = new Map<string, Agg>();
@@ -41,7 +45,7 @@ export function aggregatePlayerGameStats(rows: StatAggregationInput[]): PlayerSt
     const prev = aggMap.get(r.key) ?? {
       discordId: r.discordId, username: r.username, displayName: r.displayName, teamName: r.teamName,
       totalGoals: 0, totalAssists: 0, totalSaves: 0, totalShots: 0, totalScore: 0,
-      totalDemos: 0, totalDemoed: 0, games: 0,
+      totalDemos: 0, totalDemoed: 0, games: 0, mvpPoints: 0,
     };
     aggMap.set(r.key, {
       discordId: prev.discordId, username: prev.username, displayName: prev.displayName, teamName: prev.teamName,
@@ -53,6 +57,7 @@ export function aggregatePlayerGameStats(rows: StatAggregationInput[]): PlayerSt
       totalDemos:   prev.totalDemos   + r.demos,
       totalDemoed:  prev.totalDemoed  + r.demoed,
       games:        prev.games        + 1,
+      mvpPoints:    prev.mvpPoints    + mvpPointsOf(r, r.teamSize),
     });
   }
 
@@ -70,5 +75,6 @@ export function aggregatePlayerGameStats(rows: StatAggregationInput[]): PlayerSt
     totalScore: agg.totalScore,
     totalDemos: agg.totalDemos,
     totalDemoed: agg.totalDemoed,
+    mvpPoints: agg.mvpPoints,
   }));
 }

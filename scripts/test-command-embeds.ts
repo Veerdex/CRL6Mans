@@ -15,7 +15,7 @@ import {
   type ProfileEmbedArgs,
   type StatsEmbedArgs,
 } from "../app/lib/command-embeds";
-import { mvpScore, shootingPct } from "../app/lib/stats-math";
+import { mvpPointsOf, mvpScore, shootingPct } from "../app/lib/stats-math";
 
 const PROFILE: ProfileEmbedArgs = {
   username: "veerdex",
@@ -53,18 +53,23 @@ const STATS: StatsEmbedArgs = {
 const field = (e: { fields?: Array<{ name: string; value: string }> }, name: string) =>
   e.fields?.find((f) => f.name === name);
 
+const SHEET = { goals: 20, assists: 10, saves: 16, shots: 40, score: 4000 };
+
 test("mvpScore matches the formula the stats table publishes", () => {
-  // (4000 + 500×20 + 250×10 + 125×16 + 25×40) ÷ (1000×10) = 19500 ÷ 10000
-  assert.equal(mvpScore({
-    games: 10, totalGoals: 20, totalAssists: 10, totalSaves: 16, totalShots: 40, totalScore: 4000,
-  }), 1.95);
+  // 3v3: (4000 + 500×20 + 250×10 + 125×16 + 25×40) ÷ (1000×10) = 19500 ÷ 10000
+  assert.equal(mvpScore({ games: 10, mvpPoints: mvpPointsOf(SHEET, 3, 10) }), 1.95);
+  // 2v2: (4000 + 400×20 + 250×10 + 125×16 + 25×40) ÷ (1500×10) = 17500 ÷ 15000
+  assert.ok(Math.abs(mvpScore({ games: 10, mvpPoints: mvpPointsOf(SHEET, 2, 10) }) - 17500 / 15000) < 1e-12);
   assert.equal(shootingPct({ totalGoals: 20, totalShots: 40 }), 50);
 });
 
+test("mvp points add across formats, so a mixed career averages per game", () => {
+  const mixed = mvpPointsOf(SHEET, 3, 10) + mvpPointsOf(SHEET, 2, 10);
+  assert.ok(Math.abs(mvpScore({ games: 20, mvpPoints: mixed }) - (19500 / 10000 + 17500 / 15000) / 2) < 1e-12);
+});
+
 test("no recorded games is not a zero score", () => {
-  assert.equal(mvpScore({
-    games: 0, totalGoals: 0, totalAssists: 0, totalSaves: 0, totalShots: 0, totalScore: 0,
-  }), 0);
+  assert.equal(mvpScore({ games: 0, mvpPoints: 0 }), 0);
   assert.equal(shootingPct({ totalGoals: 0, totalShots: 0 }), 0);
 });
 
@@ -108,7 +113,7 @@ test("a player with no games gets no table of zeroes", () => {
 
 test("stats fields are rounded to a fixed width", () => {
   const e = statsEmbed({ ...STATS, mvp: mvpScore({
-    games: 10, totalGoals: 20, totalAssists: 10, totalSaves: 15, totalShots: 40, totalScore: 4000,
+    games: 10, mvpPoints: mvpPointsOf({ ...SHEET, saves: 15 }, 3, 10),
   }), shootingPct: 50 });
   // Locale decides the separator, so the assertion is on the digit count.
   assert.match(field(e, "MVP Score")!.value, /^\d+[.,]\d{3}$/);

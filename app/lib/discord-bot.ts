@@ -81,7 +81,7 @@ import {
 } from "./series-report";
 import { forfeitVotesRequired, forfeitBlocked, forfeitScore } from "./forfeit-vote";
 import { loadPlayerProfile } from "./player-profile";
-import { fetchAllTimeTotals, isStatsTrackingEnabled, type CareerTotals } from "./career-stats";
+import { fetchAllTimeTotals, isStatsTrackingEnabled, ZERO_CAREER_TOTALS } from "./career-stats";
 import { mvpScore, shootingPct } from "./stats-math";
 import { kickAccount, banAccount, findAccountByDiscordId, DEFAULT_KICK_TIMEOUT_MS, type RevokedPatron } from "./moderation";
 import { STAGE_ORDER, canonicalStage } from "@/app/dashboard/admin/schedule-utils";
@@ -2365,8 +2365,6 @@ async function profileCmd(userId: string, targetId: string) {
   );
 }
 
-const NO_STATS: CareerTotals = { games: 0, goals: 0, assists: 0, saves: 0, shots: 0, score: 0, demos: 0, demoed: 0 };
-
 async function statsCmd(userId: string, targetId: string) {
   const subject = targetId || userId;
   const { data: account } = await supabaseAdmin
@@ -2386,15 +2384,7 @@ async function statsCmd(userId: string, targetId: string) {
     ? await supabaseAdmin.from("teams").select("name").eq("id", tierThree.team_id).maybeSingle()
     : { data: null };
 
-  const t = totals.get(account.id) ?? NO_STATS;
-  const forMath = {
-    games: t.games,
-    totalGoals: t.goals,
-    totalAssists: t.assists,
-    totalSaves: t.saves,
-    totalShots: t.shots,
-    totalScore: t.score,
-  };
+  const t = totals.get(account.id) ?? ZERO_CAREER_TOTALS;
   return ephemeralEmbedReply(
     statsEmbed({
       username: account.username,
@@ -2403,8 +2393,8 @@ async function statsCmd(userId: string, targetId: string) {
       avatar: account.avatar,
       teamName: team?.name ?? null,
       ...t,
-      mvp: mvpScore(forMath),
-      shootingPct: shootingPct(forMath),
+      mvp: mvpScore(t),
+      shootingPct: shootingPct({ totalGoals: t.goals, totalShots: t.shots }),
     }),
   );
 }

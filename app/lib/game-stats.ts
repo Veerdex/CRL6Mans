@@ -1,7 +1,8 @@
 import { supabaseAdmin } from "@/app/lib/supabase";
 import { isCurrentlyKicked } from "@/app/lib/players";
 import { fetchAllRows } from "@/app/lib/paginate";
-import { mvpScore } from "@/app/lib/stats-math";
+import { mvpPointsOf, mvpScore } from "@/app/lib/stats-math";
+import { resolveTeamSize } from "@/app/lib/team-size";
 
 export type TopStatAccolade = { label: string; playerName: string; value: string; isMvp: boolean };
 // mvpPlayerId is what consumers should join on; mvpUsername is kept because
@@ -20,15 +21,13 @@ type Agg = {
   demoed: number;
 };
 
-function aggMvp(a: Agg): number {
-  return mvpScore({
-    games: a.games,
-    totalGoals: a.goals,
-    totalAssists: a.assists,
-    totalSaves: a.saves,
-    totalShots: a.shots,
-    totalScore: a.score,
-  });
+/**
+ * Every row here is the live event's, so they share one format, and
+ * league_settings.team_size is still the event's own until the teardown after
+ * resetSeason() puts it back.
+ */
+function aggMvp(a: Agg, teamSize: number): number {
+  return mvpScore({ games: a.games, mvpPoints: mvpPointsOf(a, teamSize, a.games) });
 }
 
 /**
@@ -39,7 +38,7 @@ function aggMvp(a: Agg): number {
  * here belongs to the event that's completing.
  */
 export async function computeTopStats(): Promise<TopStats> {
-  const [statsRaw, players] = await Promise.all([
+  const [statsRaw, players, teamSize] = await Promise.all([
     fetchAllRows((from, to) =>
       supabaseAdmin
         .from("player_game_stats")
@@ -57,6 +56,7 @@ export async function computeTopStats(): Promise<TopStats> {
         .order("id")
         .range(from, to)
     ),
+    resolveTeamSize(),
   ]);
 
   const eligible = players.filter((p) => !isCurrentlyKicked(p.kick_reason, p.kicked_until));
@@ -100,7 +100,7 @@ export async function computeTopStats(): Promise<TopStats> {
 
   if (entries.length === 0) return { accolades: [], mvpUsername: null, mvpPlayerId: null };
 
-  const mvp = leader(aggMvp);
+  const mvp = leader((a) => aggMvp(a, teamSize));
   const points = leader((a) => (a.games > 0 ? a.score / a.games : 0));
   const goals = leader((a) => (a.games > 0 ? a.goals / a.games : 0));
   const assists = leader((a) => (a.games > 0 ? a.assists / a.games : 0));

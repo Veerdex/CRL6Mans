@@ -19,6 +19,8 @@ export type PlayerStatRow = {
   totalScore: number;
   totalDemos: number;
   totalDemoed: number;
+  /** Format-weighted MVP numerator (stats-math's MvpTotals). */
+  mvpPoints: number;
   /** All Time only — career points span every event, not the one in progress. */
   careerPoints?: number;
 };
