@@ -28,8 +28,9 @@ export type DBMatch = {
   home_score: number | null; away_score: number | null;
   started_at?: string | null;
   forfeit?: boolean;
+  best_of?: number;
 };
-export type Team       = { id: string; name: string; logo_url: string | null };
+export type Team       ={ id: string; name: string; logo_url: string | null };
 type GMatch     = DBMatch & { w: number; l: number };
 type MatchGroup = { round: number; w: number; l: number; matches: GMatch[] };
 type BadgeGroup = { afterRound: number; w: number; l: number; type: "qualified" | "eliminated"; teamIds: string[] };
@@ -233,7 +234,7 @@ export function SwissBracketDisplay({
                 >
                   <span className={`text-xs font-bold ${lbl}`}>{g.w} – {g.l}</span>
                   <div className="flex items-center gap-1.5">
-                    <span className="text-[9px] font-medium text-zinc-600 uppercase tracking-widest">BO5</span>
+                    <span className="text-[9px] font-medium text-zinc-600 uppercase tracking-widest">BO{g.matches[0]?.best_of ?? 5}</span>
                     <span className={`text-[9px] font-semibold uppercase tracking-widest ${allDone ? "text-emerald-400" : "text-amber-400"}`}>
                       {allDone ? "Complete" : "Live"}
                     </span>

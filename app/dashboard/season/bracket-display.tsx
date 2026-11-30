@@ -39,9 +39,11 @@ export type DBMatch = {
   // Optional for the same reason: an archive snapshot predates the column, and
   // a row without it reads as a played result, which is how it rendered before.
   forfeit?: boolean;
+  // Absent from archive snapshots, which then draw no series length.
+  best_of?: number;
 };
 
-export type Team = { id: string; name: string; logo_url: string | null };
+export type Team ={ id: string; name: string; logo_url: string | null };
 
 // ── Match state ───────────────────────────────────────────────────────────────
 
@@ -105,6 +107,17 @@ const STATE_LABELS: Record<MatchState, string> = {
   live:      "LIVE",
   completed: "FINAL",
 };
+
+const BADGE = "text-[10px] font-bold text-zinc-400 bg-zinc-800 rounded px-1.5 py-0.5";
+
+function SeriesBadges({ match, label }: { match: DBMatch; label: string }) {
+  return (
+    <>
+      {match.best_of && <span className={BADGE}>BO{match.best_of}</span>}
+      <span className={BADGE}>{label}</span>
+    </>
+  );
+}
 
 // The label row above every card already carries the match id and the state, so
 // the clock goes beside them — the bracket has no spare vertical space to give it
@@ -298,11 +311,7 @@ export function SEBracketDisplay({ matches: matchesRaw, teams }: { matches: DBMa
                           style={{ top, left: 0 }}
                         >
                           <div className="flex items-center gap-2 mb-1 px-1">
-                            {matchId && (
-                              <span className="text-[10px] font-bold text-zinc-400 bg-zinc-800 rounded px-1.5 py-0.5">
-                                {matchId}
-                              </span>
-                            )}
+                            {matchId && <SeriesBadges match={match} label={matchId} />}
                             <StateLabel match={match} state={state} />
                           </div>
                           <MatchBox match={match} teams={teams} numR1={numR1Matches} matchId={isBye ? undefined : matchId ?? undefined} />
@@ -487,9 +496,7 @@ function DESectionView({
                     return (
                       <div key={match.id} className="absolute" style={{ top, left: 0 }}>
                         <div className="flex items-center gap-2 mb-1 px-1">
-                          {matchId && (
-                            <span className="text-[10px] font-bold text-zinc-400 bg-zinc-800 rounded px-1.5 py-0.5">{matchId}</span>
-                          )}
+                          {matchId && <SeriesBadges match={match} label={matchId} />}
                           <StateLabel match={match} state={state} />
                         </div>
                         <DEMatchBox match={match} teams={teams} size={size} matchId={isBye ? undefined : matchId ?? undefined} wbR1ByeNums={wbR1ByeNums} />
@@ -560,7 +567,7 @@ function DESectionView({
                 <div className="relative flex-1">
                   <div className="absolute" style={{ top: gfTop, left: 0 }}>
                     <div className="flex items-center gap-2 mb-1 px-1">
-                      <span className="text-[10px] font-bold text-zinc-400 bg-zinc-800 rounded px-1.5 py-0.5">GF</span>
+                      <SeriesBadges match={gfMain} label="GF" />
                       <StateLabel match={gfMain} state={gfState} />
                     </div>
                     <DEMatchBox match={gfMain} teams={teams} size={size} matchId="GF" />
@@ -583,7 +590,7 @@ function DESectionView({
                     <div className="relative flex-1">
                       <div className="absolute" style={{ top: gfTop, left: 0 }}>
                         <div className="flex items-center gap-2 mb-1 px-1">
-                          <span className="text-[10px] font-bold text-zinc-400 bg-zinc-800 rounded px-1.5 py-0.5">GF Reset</span>
+                          <SeriesBadges match={gfReset} label="GF Reset" />
                           {resetActive && resetState
                             ? <StateLabel match={gfReset} state={resetState} />
                             : <span className="text-[10px] font-semibold text-zinc-600 uppercase tracking-widest">IF NEEDED</span>

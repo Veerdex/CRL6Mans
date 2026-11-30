@@ -24,6 +24,8 @@ export type MatchRow = {
   status: string;
   started_at?: string | null;
   forfeit?: boolean;
+  // Absent from archive snapshots, which then draw no series length.
+  best_of?: number;
 };
 export type TeamMap = Record<string, { name: string; logo_url: string | null }>;
 
@@ -78,7 +80,10 @@ function MatchCard({ node, match, teams, teamTitles, isLeft }: { node: Node; mat
       data-match-id={node.badge}
     >
       <div className="flex shrink-0 items-center justify-between px-2.5 border-b border-zinc-700/40" style={{ height: HEAD_H }}>
-        <span className="text-[10px] font-bold text-zinc-400 tracking-wide">{node.badge}</span>
+        <span className="text-[10px] font-bold text-zinc-400 tracking-wide">
+          {match?.best_of && <span className="text-zinc-500">BO{match.best_of} · </span>}
+          {node.badge}
+        </span>
         <span className={`text-[9px] font-semibold uppercase tracking-widest ${tag}`}>
           {label}
           {live && match?.started_at && (

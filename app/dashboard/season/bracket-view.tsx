@@ -7,6 +7,7 @@ import {
 import { buildTeamTitles } from "@/app/lib/team-titles";
 import { attachStartedAt } from "@/app/lib/match-live-server";
 import { attachForfeits } from "@/app/lib/forfeits";
+import { attachBestOf } from "@/app/lib/match-best-of";
 import { GroupStageClient } from "./group-stage-client";
 import { SEBracketDisplay, DEBracketDisplay, DEQualifierBracketDisplay, type Team } from "./bracket-display";
 
@@ -30,7 +31,7 @@ export async function SEBracketView({ stage = "single_elimination" }: { stage?: 
   const teams: Record<string, Team> = {};
   teamsRaw?.forEach((t) => { teams[t.id] = t; });
 
-  return <SEBracketDisplay matches={await attachForfeits(await attachStartedAt(matchesRaw))} teams={teams} />;
+  return <SEBracketDisplay matches={await attachBestOf(await attachForfeits(await attachStartedAt(matchesRaw)))} teams={teams} />;
 }
 
 export async function DEBracketView() {
@@ -49,7 +50,7 @@ export async function DEBracketView() {
   const teams: Record<string, Team> = {};
   teamsRaw?.forEach((t) => { teams[t.id] = t; });
 
-  return <DEBracketDisplay matches={await attachForfeits(await attachStartedAt(matchesRaw))} teams={teams} />;
+  return <DEBracketDisplay matches={await attachBestOf(await attachForfeits(await attachStartedAt(matchesRaw)))} teams={teams} />;
 }
 
 export async function DEQualifierBracketView() {
@@ -68,7 +69,7 @@ export async function DEQualifierBracketView() {
   const teams: Record<string, Team> = {};
   teamsRaw?.forEach((t) => { teams[t.id] = t; });
 
-  return <DEQualifierBracketDisplay matches={await attachForfeits(await attachStartedAt(matchesRaw))} teams={teams} />;
+  return <DEQualifierBracketDisplay matches={await attachBestOf(await attachForfeits(await attachStartedAt(matchesRaw)))} teams={teams} />;
 }
 
 // ── Group Bracket View ────────────────────────────────────────────────────────
@@ -103,7 +104,7 @@ export async function GroupBracketView({ qualifiersPerGroup, topDirectQualifiers
   const groupNums = [...new Set(matchesRaw.map((m) => parseGroupNum(m.stage)!))].sort((a, b) => a - b);
 
   // Attach groupNum to each match so the client component doesn't need to re-parse stage strings
-  const matches = (await attachForfeits(await attachStartedAt(matchesRaw))).map((m) => ({ ...m, groupNum: parseGroupNum(m.stage)! }));
+  const matches = (await attachBestOf(await attachForfeits(await attachStartedAt(matchesRaw)))).map((m) => ({ ...m, groupNum: parseGroupNum(m.stage)! }));
 
   return (
     <GroupStageClient
