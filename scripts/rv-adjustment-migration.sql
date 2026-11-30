@@ -21,7 +21,8 @@ alter table players
   add column if not exists rv_series_played smallint         not null default 0;
 
 create table if not exists player_rv_updates (
-  match_id          uuid             not null references matches(id) on delete cascade,
+  -- No FK to matches: the ledger outlives the event (rv-ledger-keep-migration.sql).
+  match_id          uuid             not null,
   player_id         uuid             not null references players(id) on delete cascade,
   games             smallint         not null,
   predicted_fp      double precision not null,
