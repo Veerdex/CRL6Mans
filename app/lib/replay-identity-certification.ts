@@ -42,9 +42,9 @@ export async function resolvePlatformIdMatches(
 }
 
 // Evaluates one analyzed replay against the Step 6 resolver and persists the
-// verdict (Step 7). Never blocks the analyze-time call — callers still return
-// stats to the client immediately. The hard block happens later, at series/
-// match submission, via resolveSubmittedGames below.
+// verdict (Step 7). The verdict is advisory: it feeds the admin discrepancy
+// review and the stored identityStatus, and nothing — here or at submission
+// (see resolveSubmittedGames) — rejects a replay on it.
 //
 // This never checks missingExpectedPlayers: every snapshot in this codebase
 // uses lineup_mode 'eligible_roster' (no exact pre-kickoff lineup UI exists),
