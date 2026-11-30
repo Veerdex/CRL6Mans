@@ -104,6 +104,8 @@ export async function computeTopStats(): Promise<TopStats> {
   const points = leader((a) => (a.games > 0 ? a.score / a.games : 0));
   const goals = leader((a) => (a.games > 0 ? a.goals / a.games : 0));
   const assists = leader((a) => (a.games > 0 ? a.assists / a.games : 0));
+  const saves = leader((a) => (a.games > 0 ? a.saves / a.games : 0));
+  const shots = leader((a) => (a.games > 0 ? a.shots / a.games : 0));
   const demos = leader((a) => (a.games > 0 ? a.demos / a.games : 0));
 
   const accolades: TopStatAccolade[] = [];
@@ -118,6 +120,8 @@ export async function computeTopStats(): Promise<TopStats> {
   if (points) accolades.push({ label: "Points Per Game", playerName: points.agg.username, value: Math.round(points.value).toString(), isMvp: false });
   if (goals) accolades.push({ label: "Goals Per Game", playerName: goals.agg.username, value: goals.value.toFixed(2), isMvp: false });
   if (assists) accolades.push({ label: "Assists Per Game", playerName: assists.agg.username, value: assists.value.toFixed(2), isMvp: false });
+  if (saves) accolades.push({ label: "Saves Per Game", playerName: saves.agg.username, value: saves.value.toFixed(2), isMvp: false });
+  if (shots) accolades.push({ label: "Shots Per Game", playerName: shots.agg.username, value: shots.value.toFixed(2), isMvp: false });
   if (demos) accolades.push({ label: "Demos Per Game", playerName: demos.agg.username, value: demos.value.toFixed(2), isMvp: false });
 
   return { accolades, mvpUsername, mvpPlayerId };
