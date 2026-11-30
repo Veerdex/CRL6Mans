@@ -135,17 +135,27 @@ export async function resolveIdentityDiscrepancy(
 // player_resolutions_json (nothing left to reverify) and auto-resolves the
 // open discrepancy rows for this replay; on failure it leaves both alone so
 // the admin can fix further and try again.
+//
+// Keyed on the discrepancy's replay_id, not (match, game): a replay analyzed in
+// one slot and submitted in another keeps its first game_number, so a match can
+// hold two certifications for the same game.
 export async function reverifyGameIdentity(
-  matchId: string,
-  gameNumber: number,
+  discrepancyId: string,
 ): Promise<{ error?: string; ok?: boolean; certified?: boolean; message?: string }> {
   const adminId = await requireAdmin();
+
+  const { data: discrepancy } = await supabaseAdmin
+    .from("replay_identity_discrepancies")
+    .select("match_id, replay_id")
+    .eq("id", discrepancyId)
+    .maybeSingle();
+  if (!discrepancy?.replay_id) return { error: "No analyzed replay found for this game." };
+  const matchId = discrepancy.match_id as string;
 
   const { data: certRow } = await supabaseAdmin
     .from("replay_identity_certifications")
     .select("replay_id, player_resolutions_json")
-    .eq("match_id", matchId)
-    .eq("game_number", gameNumber)
+    .eq("replay_id", discrepancy.replay_id)
     .maybeSingle();
   if (!certRow?.replay_id) return { error: "No analyzed replay found for this game." };
   if (!certRow.player_resolutions_json) {

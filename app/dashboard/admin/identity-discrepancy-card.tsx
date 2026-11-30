@@ -68,7 +68,7 @@ export function IdentityDiscrepancyCard({ discrepancy }: { discrepancy: Identity
     setError(null);
     setReverifyMessage(null);
     startReverifyTransition(async () => {
-      const res = await reverifyGameIdentity(discrepancy.matchId, discrepancy.gameNumber!);
+      const res = await reverifyGameIdentity(discrepancy.id);
       if (res.error) {
         setError(res.error);
         return;
