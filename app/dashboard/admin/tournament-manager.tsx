@@ -1262,9 +1262,6 @@ export function TournamentManager({
                     </button>
                   </>
                 )}
-                {t.status === "completed" && (!!t.full_archive || (summary?.finalStandings?.length ?? 0) > 0) && (
-                  <ExportEventButton kind="tournament" id={t.id} hasArchive={!!t.full_archive} />
-                )}
                 {t.status === "completed" && !t.full_archive && summary?.archivePurgedAt && (
                   <ArchivePurgedNote purgedAt={summary.archivePurgedAt} />
                 )}
@@ -1326,9 +1323,6 @@ export function TournamentManager({
                   </p>
                 )}
               </div>
-              {(!!s.full_archive || (s.summary?.finalStandings?.length ?? 0) > 0) && (
-                <ExportEventButton kind="season" id={s.id} hasArchive={!!s.full_archive} />
-              )}
               {!s.full_archive && s.summary?.archivePurgedAt && (
                 <ArchivePurgedNote purgedAt={s.summary.archivePurgedAt} />
               )}
@@ -1442,6 +1436,16 @@ export function TournamentManager({
                               className="flex items-center gap-1.5 shrink-0"
                               onClick={(e) => e.stopPropagation()}
                             >
+                              {/* On the row rather than in the expanded detail, so a
+                                  just-completed event's export is in plain sight. */}
+                              {(() => {
+                                const archive = isSeason ? item.s.full_archive : item.t.full_archive;
+                                const standings = (isSeason ? item.s.summary : item.t.summary)?.finalStandings?.length ?? 0;
+                                const completed = isSeason || item.t.status === "completed";
+                                return completed && (!!archive || standings > 0) ? (
+                                  <ExportEventButton kind={item.kind} id={itemId} hasArchive={!!archive} />
+                                ) : null;
+                              })()}
                               {/* A test event is archived for staff export only — there is
                                   nothing to show, and toggleEventVisibility refuses it. */}
                               {!(!isSeason && item.t.is_test) && (
