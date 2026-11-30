@@ -52,6 +52,7 @@ import {
   acceptSubRequestCore,
   rejectSubRequestByOpponentCore,
   escalateSubRequestCore,
+  subsUnavailableReason,
 } from "./sub-requests";
 import {
   openMatchIds,
@@ -820,6 +821,7 @@ export async function createMatchChannel(
       },
       // The bracket reset has no check-in at all and must not be told it does.
       !isBracketReset({ stage: matchInfo.stage, match_number: matchInfo.matchNumber ?? 1 }),
+      (await subsUnavailableReason().catch(() => null)) === null,
     );
   } else {
     let scheduleLines: string;

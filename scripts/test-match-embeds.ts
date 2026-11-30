@@ -71,8 +71,9 @@ const submitted = {
 // Every post the module can build, so the invariant sweep below can't miss one by
 // being written before a builder was added.
 const ALL: Array<[string, ChannelPost]> = [
-  ["tournamentIntro", tournamentIntroPost(introTeams, { name: "crl-abc", password: "123456" }, true)],
-  ["tournamentIntro/reset", tournamentIntroPost(introTeams, { name: "crl-abc", password: "123456" }, false)],
+  ["tournamentIntro", tournamentIntroPost(introTeams, { name: "crl-abc", password: "123456" }, true, true)],
+  ["tournamentIntro/reset", tournamentIntroPost(introTeams, { name: "crl-abc", password: "123456" }, false, true)],
+  ["tournamentIntro/noSubs", tournamentIntroPost(introTeams, { name: "crl-abc", password: "123456" }, true, false)],
   ["seasonIntro", seasonIntroPost(introTeams, 3, { lines: "Play any time: <t:1700000000:D>", coordinate: "- Coordinate a time." }, "<#999>")],
   ["checkIn/one", checkInPost({ teamName: "Top Tier", teamPing: HOME, oppPing: AWAY, bothIn: false })],
   ["checkIn/both", checkInPost({ teamName: "Top Tier", teamPing: HOME, oppPing: AWAY, bothIn: true })],
@@ -273,19 +274,28 @@ test("a role pinged twice is whitelisted once", () => {
 // ─── Content the messages must actually carry ───────────────────────────────────
 
 test("the tournament intro shows the lobby and only mentions check-in when there is one", () => {
-  const withCheckIn = tournamentIntroPost(introTeams, { name: "crl-abc", password: "hunter2" }, true);
+  const withCheckIn = tournamentIntroPost(introTeams, { name: "crl-abc", password: "hunter2" }, true, true);
   const json = JSON.stringify(withCheckIn.embeds[0]);
   assert.ok(json.includes("crl-abc") && json.includes("hunter2"));
   assert.ok(json.includes("/checkin"));
 
-  const reset = tournamentIntroPost(introTeams, { name: "crl-abc", password: "hunter2" }, false);
+  const reset = tournamentIntroPost(introTeams, { name: "crl-abc", password: "hunter2" }, false, true);
   assert.ok(!JSON.stringify(reset.embeds[0]).includes("/checkin"));
   assert.ok(JSON.stringify(reset.embeds[0]).includes("crl-abc"));
 });
 
+test("the tournament intro lists /forfeit, and /sub only when a sub could be approved", () => {
+  const commands = (subsAllowed: boolean) =>
+    tournamentIntroPost(introTeams, { name: "crl-abc", password: "hunter2" }, true, subsAllowed)
+      .embeds[0].fields!.find((f) => f.name === "Commands")!.value;
+  assert.ok(commands(true).includes("/forfeit") && commands(false).includes("/forfeit"));
+  assert.ok(commands(true).includes("/sub"));
+  assert.ok(!commands(false).includes("/sub"));
+});
+
 test("the intro draws each team as its role, falling back to bold when there is none", () => {
   for (const post of [
-    tournamentIntroPost(introTeams, { name: "crl-abc", password: "hunter2" }, true),
+    tournamentIntroPost(introTeams, { name: "crl-abc", password: "hunter2" }, true, true),
     seasonIntroPost(introTeams, 1, { lines: "soon", coordinate: "- Coordinate." }, "<#1>"),
   ])
     assert.equal(post.embeds[0].description, "<@&100>  vs  <@&200>");
@@ -294,11 +304,12 @@ test("the intro draws each team as its role, falling back to bold when there is 
     { ...introTeams, awayName: "Unrostered FC", awayPing: teamPing("Unrostered FC", ROLES) },
     { name: "crl-abc", password: "hunter2" },
     true,
+    true,
   );
   assert.equal(unrostered.embeds[0].description, "<@&100>  vs  **Unrostered FC**");
 
   const lobbyOf = (p: ChannelPost) => p.embeds[0].fields!.find((f) => f.name === "Lobby")!.value;
-  assert.ok(lobbyOf(tournamentIntroPost(introTeams, { name: "crl-abc", password: "hunter2" }, true))
+  assert.ok(lobbyOf(tournamentIntroPost(introTeams, { name: "crl-abc", password: "hunter2" }, true, true))
     .startsWith("<@&200> makes the lobby"));
   assert.ok(lobbyOf(unrostered).startsWith("**Unrostered FC** makes the lobby"));
 });

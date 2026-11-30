@@ -111,10 +111,16 @@ export function tournamentIntroPost(
   teams: IntroTeams,
   lobby: { name: string; password: string },
   needsCheckIn: boolean,
+  subsAllowed: boolean,
 ): ChannelPost {
-  // A bracket reset has no check-in at all and must not be told it does, so
-  // `/checkin` is the one entry gated on the flag rather than the whole field.
-  const commands = [...(needsCheckIn ? ["/checkin"] : []), "/report", "/sub", "/approve", "/reject", "/dispute"];
+  // A bracket reset has no check-in at all and must not be told it does, and a
+  // team sign-up event (or subs switched off) refuses every sub request.
+  const commands = [
+    ...(needsCheckIn ? ["/checkin"] : []),
+    "/report",
+    ...(subsAllowed ? ["/sub"] : []),
+    "/approve", "/reject", "/dispute", "/forfeit",
+  ];
   const fields: DiscordEmbed["fields"] = [
     { name: "Format", value: `Best of ${teams.bestOf}`, inline: true },
     {

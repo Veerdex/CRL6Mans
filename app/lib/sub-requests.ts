@@ -57,6 +57,27 @@ export async function teamName(id: string | null): Promise<string | null> {
 // ── Submit (requesting team) ─────────────────────────────────────────────────
 // One sub per request, one active request per team. No admin review — the
 // opposing team accepts or rejects.
+/**
+ * Why no sub request can succeed right now, or null when one can. The match
+ * intro reads this too, so it never advertises `/sub` to a team that would only
+ * be refused.
+ */
+export async function subsUnavailableReason(
+  settings?: { active_tournament_id?: unknown; subs_enabled?: unknown } | null,
+): Promise<string | null> {
+  const ls = settings ?? (await supabaseAdmin
+    .from("league_settings").select("active_tournament_id, subs_enabled").single()).data;
+  if (ls?.subs_enabled === false) return "Substitute requests are currently disabled by staff.";
+  const tid = (ls?.active_tournament_id as string | null) ?? null;
+  if (tid) {
+    const { data: tourney } = await supabaseAdmin
+      .from("tournaments").select("join_mode").eq("id", tid).single();
+    if (tourney?.join_mode === "teams")
+      return "Substitute requests are not available for team sign-up tournaments.";
+  }
+  return null;
+}
+
 export async function submitSubRequestCore(args: {
   actorDiscordId: string;
   teamId: string;
@@ -113,17 +134,8 @@ export async function submitSubRequestCore(args: {
 
   const nextMatch = (nextMatchRows ?? [])[0] ?? null;
   const activeTournamentId = (leagueSettings?.active_tournament_id as string | null) ?? null;
-  if (leagueSettings?.subs_enabled === false) {
-    return { error: "Substitute requests are currently disabled by staff." };
-  }
-
-  if (activeTournamentId) {
-    const { data: tourney } = await supabaseAdmin
-      .from("tournaments").select("join_mode").eq("id", activeTournamentId).single();
-    if (tourney?.join_mode === "teams") {
-      return { error: "Substitute requests are not available for team sign-up tournaments." };
-    }
-  }
+  const unavailable = await subsUnavailableReason(leagueSettings);
+  if (unavailable) return { error: unavailable };
 
   if (!nextMatch) return { error: "Your team has no upcoming matches." };
 
