@@ -5,6 +5,7 @@ import { isModeratorVerified } from "@/app/lib/players";
 import { supabaseAdmin } from "@/app/lib/supabase";
 import { displayRatingFromRow, initialTeamRating } from "@/app/lib/rating";
 import { normalizeTeamSize } from "@/app/lib/team-size";
+import { tournamentEntrantPlayerIds } from "@/app/lib/tournament-entrants";
 import { AdminTeamsManager } from "./admin-teams-manager";
 import { TeamsGrid } from "./teams-grid";
 import { BackButton } from "./back-button";
@@ -53,13 +54,14 @@ export default async function TeamsPage({
   // admin has to be able to see which is which among two dozen names.
   type AvailablePlayer = { id: string; username: string; display_name: string | null; peak_2v2: string; current_2v2: string; peak_3v3: string; current_3v3: string; rv_adjustment?: number | null; peak_1v1: string | null; current_1v1: string | null; team_id: string | null; draft_entered?: boolean | null; sub_willing?: boolean | null; inEvent?: boolean };
 
-  const [{ data: tourney }, { data: entries }, { data: participants }] = await Promise.all([
+  const [{ data: tourney, entries }, { data: participants }] = await Promise.all([
     activeTournamentId
       ? supabaseAdmin.from("tournaments").select("join_mode, status, signups_closed").eq("id", activeTournamentId).single()
-      : Promise.resolve({ data: null as { join_mode: string | null; status?: string | null; signups_closed?: boolean | null } | null }),
-    activeTournamentId
-      ? supabaseAdmin.from("tournament_entries").select("player_id").eq("tournament_id", activeTournamentId)
-      : Promise.resolve({ data: null as { player_id: string }[] | null }),
+          .then(async ({ data }) => ({
+            data,
+            entries: await tournamentEntrantPlayerIds(activeTournamentId, data?.join_mode),
+          }))
+      : Promise.resolve({ data: null as { join_mode: string | null; status?: string | null; signups_closed?: boolean | null } | null, entries: null }),
     userIsAdmin
       ? supabaseAdmin
           .from("players")
@@ -72,9 +74,7 @@ export default async function TeamsPage({
   const joinMode: "players" | "teams" = (tourney?.join_mode as "players" | "teams" | undefined) ?? "players";
 
   // Fetch tournament entries once — used for both allowedTeamIds and availablePlayers.
-  const entryPlayerIds: Set<string> | null = activeTournamentId
-    ? new Set((entries ?? []).map((e: { player_id: string }) => e.player_id))
-    : null;
+  const entryPlayerIds: Set<string> | null = entries ? new Set(entries) : null;
 
   // When there's an active tournament, restrict to only the teams whose players entered it.
   let allowedTeamIds: Set<string> | null = null;

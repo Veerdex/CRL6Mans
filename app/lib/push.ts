@@ -4,6 +4,7 @@ import { supabaseAdmin } from "./supabase";
 import { recordNotification } from "./notifications";
 import { developerDiscordIds } from "./players";
 import { isActiveTournamentTest } from "./test-tournament";
+import { tournamentEntrantPlayerIds } from "./tournament-entrants";
 import { adminCategoryEnabled, type AdminNotificationCategory } from "./admin-notification-prefs";
 
 webpush.setVapidDetails(
@@ -396,28 +397,6 @@ export async function pushToPlayerIds(playerIds: string[], payload: PushPayload)
     ids = filterByCategory(players ?? [], payload.category);
   }
   return pushToDiscordIds(ids, payload);
-}
-
-async function tournamentEntrantPlayerIds(
-  tournamentId: string,
-  joinMode: string | null | undefined
-): Promise<string[]> {
-  if (joinMode === "teams") {
-    const { data: signups } = await supabaseAdmin
-      .from("team_signups")
-      .select("team_signup_members(player_id, status)")
-      .eq("tournament_id", tournamentId);
-    return (signups ?? []).flatMap((s) =>
-      ((s.team_signup_members as { player_id: string; status: string }[] | null) ?? [])
-        .filter((m) => m.status === "accepted")
-        .map((m) => m.player_id)
-    );
-  }
-  const { data: entries } = await supabaseAdmin
-    .from("tournament_entries")
-    .select("player_id")
-    .eq("tournament_id", tournamentId);
-  return (entries ?? []).map((e) => e.player_id as string);
 }
 
 /**

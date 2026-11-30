@@ -6,6 +6,7 @@ import { type NavTabOverrides } from "@/app/lib/nav-tabs";
 import { needsPlatformAccountClaim } from "@/app/lib/platform-account-gate";
 import { REGISTRATION_BONUS, WEEKLY_GRANT, creditCoins } from "@/app/lib/coins";
 import { isTestTournament } from "@/app/lib/test-tournament";
+import { tournamentEntrantPlayerIds } from "@/app/lib/tournament-entrants";
 
 // ── The switch ────────────────────────────────────────────────────────────────
 // How the dashboard chrome fetches its data. Change it here, in code — there is
@@ -228,12 +229,10 @@ async function claimGrants(
 // Otherwise: check if any team has at least one player assigned (browsable any time).
 async function fetchHasTeams(activeTournamentId: string | null): Promise<boolean> {
   if (activeTournamentId) {
-    const { data: entries } = await supabaseAdmin
-      .from("tournament_entries")
-      .select("player_id")
-      .eq("tournament_id", activeTournamentId);
-    if ((entries ?? []).length === 0) return false;
-    const entryIds = (entries ?? []).map((e: { player_id: string }) => e.player_id);
+    const { data: t } = await supabaseAdmin
+      .from("tournaments").select("join_mode").eq("id", activeTournamentId).single();
+    const entryIds = await tournamentEntrantPlayerIds(activeTournamentId, t?.join_mode);
+    if (entryIds.length === 0) return false;
     const { count: teamedCount } = await supabaseAdmin
       .from("players")
       .select("*", { count: "exact", head: true })
