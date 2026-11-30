@@ -150,6 +150,54 @@ test("revoked account matches within its validity window, blocks after revocatio
   assert.equal(after.players[0].type, "late-account-registration");
 });
 
+test("re-verified account resolves through the record in force at kickoff, not a revoked one", () => {
+  const history = [
+    account({ validFrom: "2025-07-22T04:25:51.000Z", revokedAt: "2025-07-22T21:19:25.000Z" }),
+    account({ validFrom: "2025-07-22T21:28:58.000Z", revokedAt: "2025-07-22T22:49:11.000Z" }),
+    account({ validFrom: "2025-07-22T22:51:03.000Z" }),
+  ];
+  for (const globalVerifiedAccounts of [history, [...history].reverse()]) {
+    const result = resolveReplayParticipants({
+      replayPlayers: [player({})],
+      expectedLineup: homeAway(["p1"], []),
+      currentlyEligiblePlayerIds: new Set(["p1"]),
+      kickoffAt: KICKOFF,
+      globalVerifiedAccounts,
+    });
+    assert.equal(result.players[0].type, "matched-by-platform-id");
+  }
+});
+
+test("ID re-verified to a new owner resolves to whoever held it at kickoff", () => {
+  const accounts = [
+    account({ playerId: "p1", validFrom: "2025-01-01T00:00:00.000Z", revokedAt: "2026-03-01T00:00:00.000Z" }),
+    account({ playerId: "p2", validFrom: "2026-03-02T00:00:00.000Z" }),
+  ];
+  const resolve = (kickoffAt: string) => resolveReplayParticipants({
+    replayPlayers: [player({})],
+    expectedLineup: homeAway(["p1", "p2"], []),
+    currentlyEligiblePlayerIds: new Set(["p1", "p2"]),
+    kickoffAt,
+    globalVerifiedAccounts: accounts,
+  }).players[0].playerId;
+  assert.equal(resolve("2026-02-01T00:00:00.000Z"), "p1");
+  assert.equal(resolve("2026-04-01T00:00:00.000Z"), "p2");
+});
+
+test("no record in force at kickoff still blocks as late-account-registration", () => {
+  const result = resolveReplayParticipants({
+    replayPlayers: [player({})],
+    expectedLineup: homeAway(["p1"], []),
+    currentlyEligiblePlayerIds: new Set(["p1"]),
+    kickoffAt: KICKOFF,
+    globalVerifiedAccounts: [
+      account({ validFrom: "2025-01-01T00:00:00.000Z", revokedAt: "2025-06-01T00:00:00.000Z" }),
+      account({ validFrom: "2026-06-01T00:00:00.000Z" }),
+    ],
+  });
+  assert.equal(result.players[0].type, "late-account-registration");
+});
+
 test("BakkesMod-only identity is admin-suggestion only, never certifies", () => {
   const result = resolveReplayParticipants({
     replayPlayers: [player({ identitySource: "bakkesmod" })],

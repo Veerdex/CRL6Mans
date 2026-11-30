@@ -101,6 +101,24 @@ function isAccountValidAt(account: VerifiedAccountRecord, atIso: string): boolea
   return true;
 }
 
+// Revoking a verification keeps its row, so an account that was revoked and
+// re-verified has several records for the same ID. The verdict has to come from
+// the one in force at kickoff; failing that, the newest stands in, since it is
+// the record whose window an admin would be correcting.
+function pickOwnerRecord(
+  candidates: VerifiedAccountRecord[],
+  kickoffAt: string | null,
+): VerifiedAccountRecord | undefined {
+  if (kickoffAt) {
+    const valid = candidates.find(a => isAccountValidAt(a, kickoffAt));
+    if (valid) return valid;
+  }
+  return candidates.reduce<VerifiedAccountRecord | undefined>(
+    (newest, a) => (!newest || new Date(a.validFrom).getTime() > new Date(newest.validFrom).getTime() ? a : newest),
+    undefined,
+  );
+}
+
 export function resolveReplayParticipants(
   input: ResolveReplayParticipantsInput,
 ): ResolveReplayParticipantsResult {
@@ -153,8 +171,9 @@ export function resolveReplayParticipants(
       continue;
     }
 
-    const owner = globalVerifiedAccounts.find(
-      a => a.platform === p.platform && a.platformAccountId === p.onlineId,
+    const owner = pickOwnerRecord(
+      globalVerifiedAccounts.filter(a => a.platform === p.platform && a.platformAccountId === p.onlineId),
+      kickoffAt,
     );
 
     if (!owner) {
