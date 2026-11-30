@@ -7,6 +7,8 @@ import { leagueFromParams, type LeagueAccess } from "../league-access";
 import { ComingSoon } from "../coming-soon";
 import { TabSkeleton } from "../tab-skeleton";
 import { MatchupView } from "./matchup-view";
+import { LiveRefresh } from "@/app/dashboard/live-refresh";
+import { liveReaderConfig } from "@/app/lib/bracket-reader";
 
 type Query = { week?: string; manager?: string };
 
@@ -62,7 +64,10 @@ async function Matchup({ league, query }: { league: Promise<LeagueAccess>; query
     );
   }
 
-  const data = await getMatchupData(view.league.id, viewer.isStaff, requestedWeek);
+  const [data, live] = await Promise.all([
+    getMatchupData(view.league.id, viewer.isStaff, requestedWeek),
+    liveReaderConfig(),
+  ]);
   if (data.hiddenForTest) return <ComingSoon title="Matchup">Matchups open when the next season starts.</ComingSoon>;
   const week = data.schedule.weeks.find((w) => w.week === data.shownWeek);
   if (!week) {
@@ -70,14 +75,17 @@ async function Matchup({ league, query }: { league: Promise<LeagueAccess>; query
   }
 
   return (
-    <MatchupView
-      schedule={data.schedule}
-      lineups={data.lineups}
-      currentWeek={data.currentWeek}
-      shownWeek={week}
-      members={view.members}
-      viewerId={viewer.accountId}
-      focusManager={q.manager ?? null}
-    />
+    <>
+      <LiveRefresh live={live} fn="fantasy_matchup_version" args={{ league: view.league.id }} intervalMs={300_000} />
+      <MatchupView
+        schedule={data.schedule}
+        lineups={data.lineups}
+        currentWeek={data.currentWeek}
+        shownWeek={week}
+        members={view.members}
+        viewerId={viewer.accountId}
+        focusManager={q.manager ?? null}
+      />
+    </>
   );
 }

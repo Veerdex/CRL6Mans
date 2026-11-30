@@ -12,12 +12,13 @@ import { supabaseAdmin } from "./supabase";
 // keep a running test tournament from anyone who couldn't see its pages.
 const TOKEN_TTL_SECONDS = 60 * 60;
 
-export type LiveBracketConfig = {
+export type LiveReaderConfig = {
   url: string;
   apiKey: string;
   token: string;
-  version: number;
 };
+
+export type LiveBracketConfig = LiveReaderConfig & { version: number };
 
 export async function mintBracketReaderToken(discordId: string): Promise<string | null> {
   const secret = process.env.SUPABASE_JWT_SECRET;
@@ -29,6 +30,16 @@ export async function mintBracketReaderToken(discordId: string): Promise<string 
     .setExpirationTime(`${TOKEN_TTL_SECONDS}s`)
     .sign(new TextEncoder().encode(secret));
 }
+
+// For pages that only watch a hash (scripts/live-refresh-migration.sql): the
+// client takes its first poll as the baseline, so no version is read here.
+export const liveReaderConfig = cache(async (): Promise<LiveReaderConfig | null> => {
+  const session = await decrypt((await cookies()).get("session")?.value);
+  if (!session?.userId) return null;
+  const token = await mintBracketReaderToken(session.userId);
+  if (!token) return null;
+  return { url: process.env.NEXT_PUBLIC_SUPABASE_URL!, apiKey: process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!, token };
+});
 
 // Null leaves the bracket static, as it was before live updates — which is also
 // what a deploy without SUPABASE_JWT_SECRET gets. The version is read before the

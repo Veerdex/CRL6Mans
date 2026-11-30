@@ -170,6 +170,8 @@ The Season tab's bracket views update without Vercel: each open tab polls Supaba
 - Without `SUPABASE_JWT_SECRET` no token is minted and the bracket is simply static, as before.
 - A new column a card needs has to be added to `bracket_snapshot` too, or the first poll after a change drops it.
 
+**My Team (every minute) and the fantasy Matchup tab (every 5 minutes)** use the same token through `<LiveRefresh>` (`app/dashboard/live-refresh.tsx`): it polls a version function and calls `router.refresh()` when the value moves, taking its first poll as the baseline. `my_team_version()` and `fantasy_matchup_version(league)` (`scripts/live-refresh-migration.sql`) are **content hashes, not trigger-fed counters**, so no write path has to bump them — but a new table or column either page renders has to be added to its hash, or a change to it waits for the next unrelated change. `my_team_version` finds the caller's team from the token's `sub`.
+
 ---
 
 ## Test events

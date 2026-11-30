@@ -21,6 +21,8 @@ import { canonicalStage } from "@/app/dashboard/admin/schedule-utils";
 import { MyTeamEditor } from "@/app/dashboard/teams/my-team-editor";
 import { SponsoredByLine } from "@/app/dashboard/sponsored-by-line";
 import { PlayerAvatar } from "@/app/dashboard/player-avatar";
+import { LiveRefresh } from "@/app/dashboard/live-refresh";
+import { liveReaderConfig } from "@/app/lib/bracket-reader";
 import {
   SubRequestPanel,
   type SubRosterPlayer,
@@ -219,9 +221,10 @@ export default async function MyTeamPage() {
   if (!session?.userId) redirect("/login");
 
   // isModeratorVerified and the team lookup are independent — run together.
-  const [userIsAdmin, { data: player }] = await Promise.all([
+  const [userIsAdmin, { data: player }, live] = await Promise.all([
     isModeratorVerified(session.userId),
     supabaseAdmin.from("players").select("id, team_id").eq("discord_id", session.userId).single(),
+    liveReaderConfig(),
   ]);
   if (!player?.team_id) redirect("/dashboard");
   const teamId: string = player.team_id;
@@ -794,6 +797,7 @@ export default async function MyTeamPage() {
 
   return (
     <div className="p-4 sm:p-6 lg:p-8 space-y-8">
+      <LiveRefresh live={live} fn="my_team_version" intervalMs={60_000} />
 
       {/* ── Team hero ── */}
       <div className="flex items-center gap-4 sm:gap-6 min-w-0">
