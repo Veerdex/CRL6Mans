@@ -8,12 +8,14 @@ import { buildTeamTitles } from "@/app/lib/team-titles";
 import { attachStartedAt } from "@/app/lib/match-live-server";
 import { attachForfeits } from "@/app/lib/forfeits";
 import { attachBestOf } from "@/app/lib/match-best-of";
-import { GroupStageClient } from "./group-stage-client";
-import { SEBracketDisplay, DEBracketDisplay, DEQualifierBracketDisplay, type Team } from "./bracket-display";
+import { liveBracketConfig } from "@/app/lib/bracket-reader";
+import { LiveBracket } from "./live-bracket";
+import type { Team } from "./bracket-display";
 
 const MATCH_SELECT = "id, round, match_number, stage, status, home_team_id, away_team_id, home_score, away_score";
 
 export async function SEBracketView({ stage = "single_elimination" }: { stage?: string } = {}) {
+  const live = await liveBracketConfig();
   const [{ data: matchesRaw }, { data: teamsRaw }] = await Promise.all([
     supabaseAdmin
       .from("matches")
@@ -31,10 +33,11 @@ export async function SEBracketView({ stage = "single_elimination" }: { stage?: 
   const teams: Record<string, Team> = {};
   teamsRaw?.forEach((t) => { teams[t.id] = t; });
 
-  return <SEBracketDisplay matches={await attachBestOf(await attachForfeits(await attachStartedAt(matchesRaw)))} teams={teams} />;
+  return <LiveBracket kind="se" stage={stage} live={live} initialMatches={await attachBestOf(await attachForfeits(await attachStartedAt(matchesRaw)))} teams={teams} />;
 }
 
 export async function DEBracketView() {
+  const live = await liveBracketConfig();
   const [{ data: matchesRaw }, { data: teamsRaw }] = await Promise.all([
     supabaseAdmin
       .from("matches")
@@ -50,10 +53,11 @@ export async function DEBracketView() {
   const teams: Record<string, Team> = {};
   teamsRaw?.forEach((t) => { teams[t.id] = t; });
 
-  return <DEBracketDisplay matches={await attachBestOf(await attachForfeits(await attachStartedAt(matchesRaw)))} teams={teams} />;
+  return <LiveBracket kind="de" live={live} initialMatches={await attachBestOf(await attachForfeits(await attachStartedAt(matchesRaw)))} teams={teams} />;
 }
 
 export async function DEQualifierBracketView() {
+  const live = await liveBracketConfig();
   const [{ data: matchesRaw }, { data: teamsRaw }] = await Promise.all([
     supabaseAdmin
       .from("matches")
@@ -69,12 +73,13 @@ export async function DEQualifierBracketView() {
   const teams: Record<string, Team> = {};
   teamsRaw?.forEach((t) => { teams[t.id] = t; });
 
-  return <DEQualifierBracketDisplay matches={await attachBestOf(await attachForfeits(await attachStartedAt(matchesRaw)))} teams={teams} />;
+  return <LiveBracket kind="deq" live={live} initialMatches={await attachBestOf(await attachForfeits(await attachStartedAt(matchesRaw)))} teams={teams} />;
 }
 
 // ── Group Bracket View ────────────────────────────────────────────────────────
 
 export async function GroupBracketView({ qualifiersPerGroup, topDirectQualifiers }: { qualifiersPerGroup: number; topDirectQualifiers?: number }) {
+  const live = await liveBracketConfig();
   const [{ data: matchesRaw }, { data: teamsRaw }] = await Promise.all([
     supabaseAdmin
       .from("matches")
@@ -103,13 +108,12 @@ export async function GroupBracketView({ qualifiersPerGroup, topDirectQualifiers
 
   const groupNums = [...new Set(matchesRaw.map((m) => parseGroupNum(m.stage)!))].sort((a, b) => a - b);
 
-  // Attach groupNum to each match so the client component doesn't need to re-parse stage strings
-  const matches = (await attachBestOf(await attachForfeits(await attachStartedAt(matchesRaw)))).map((m) => ({ ...m, groupNum: parseGroupNum(m.stage)! }));
-
   return (
-    <GroupStageClient
+    <LiveBracket
+      kind="group"
+      live={live}
       groupNums={groupNums}
-      matches={matches}
+      initialMatches={await attachBestOf(await attachForfeits(await attachStartedAt(matchesRaw)))}
       teams={teams}
       qualifiersPerGroup={qualifiersPerGroup}
       topDirectQualifiers={topDirectQualifiers ?? qualifiersPerGroup}

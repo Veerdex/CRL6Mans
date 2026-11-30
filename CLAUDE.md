@@ -161,6 +161,17 @@ Seasons keep their own sign-up list in `season_entries`, written only through `a
 
 ---
 
+## Live bracket
+
+The Season tab's bracket views update without Vercel: each open tab polls Supabase **directly** once a minute (`app/dashboard/season/live-bracket.tsx`), skipping hidden tabs.
+- It calls `bracket_version()`, a counter bumped by a statement-level trigger on `matches`, and fetches `bracket_snapshot()` only when that moved (`scripts/live-bracket-migration.sql`). A change the cards can't absorb in place — a match added/removed or a team the page has no name for — falls back to one `router.refresh()`.
+- The browser authenticates with a 1-hour JWT that `app/lib/bracket-reader.ts` signs with `SUPABASE_JWT_SECRET`, renewed through `/api/bracket-token`. Its role is **`bracket_reader`**, which holds no table privileges — only EXECUTE on those two functions — so a lifted token can read the bracket and nothing else. A dedicated role rather than `authenticated`, because every policy granted to `authenticated` would start applying the moment such tokens existed.
+- `bracket_snapshot` returns null to a token without `staff: true` while a test tournament is active, mirroring `hidesActiveTestTournament`.
+- Without `SUPABASE_JWT_SECRET` no token is minted and the bracket is simply static, as before.
+- A new column a card needs has to be added to `bracket_snapshot` too, or the first poll after a change drops it.
+
+---
+
 ## Test events
 
 **Test tournaments** (`tournaments.is_test`) are staff-only, gated through `app/lib/test-tournament.ts`. Non-moderators don't see them on the dashboard, the detail view, or in join/sign-up actions. While one is active, the event tabs (My Team, Teams, Draft, Season, Schedule) are hidden for non-moderators even against nav overrides, their pages redirect via `redirectIfTestTournamentHidden()`, and Wagers drops to the leaderboard-only view.

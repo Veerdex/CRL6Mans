@@ -4,9 +4,12 @@ import { buildTeamTitles } from "@/app/lib/team-titles";
 import { attachStartedAt } from "@/app/lib/match-live-server";
 import { attachForfeits } from "@/app/lib/forfeits";
 import { attachBestOf } from "@/app/lib/match-best-of";
-import { SwissBracketDisplay, type Team } from "./swiss-display";
+import { liveBracketConfig } from "@/app/lib/bracket-reader";
+import { LiveBracket } from "./live-bracket";
+import type { Team } from "./bracket-display";
 
 export async function SwissBracketView() {
+  const live = await liveBracketConfig();
   const [{ data: raw }, { data: teamsRaw }, { data: settings }] = await Promise.all([
     supabaseAdmin
       .from("matches")
@@ -34,5 +37,5 @@ export async function SwissBracketView() {
     teamTitles = buildTeamTitles(swissPlayers ?? []);
   }
 
-  return <SwissBracketDisplay matches={await attachBestOf(await attachForfeits(await attachStartedAt(raw)))} teams={teams} teamTitles={teamTitles} isHybrid8={isHybrid8} />;
+  return <LiveBracket kind="swiss" live={live} initialMatches={await attachBestOf(await attachForfeits(await attachStartedAt(raw)))} teams={teams} teamTitles={teamTitles} isHybrid8={isHybrid8} />;
 }
