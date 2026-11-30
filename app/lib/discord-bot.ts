@@ -3533,6 +3533,44 @@ export async function checkInTeam(matchId: string, teamId: string): Promise<Chec
   return { ...base, bothIn: !!(after.home_checked_in && after.away_checked_in) };
 }
 
+type CheckedIn = Extract<CheckInOutcome, { ok: true }>;
+
+// The channel's "Checked in" line, shared by /checkin and the My Team button so a
+// team checking in on the website still tells the opponent in the channel.
+async function checkInAnnouncement(result: CheckedIn): Promise<{ myName: string; oppName: string; post: ChannelPost }> {
+  const myTeamId = result.isHome ? result.homeTeamId : result.awayTeamId;
+  const oppTeamId = result.isHome ? result.awayTeamId : result.homeTeamId;
+  const [{ data: myTeam }, { data: oppTeam }, roles] = await Promise.all([
+    supabaseAdmin.from("teams").select("name").eq("id", myTeamId).single(),
+    supabaseAdmin.from("teams").select("name").eq("id", oppTeamId).single(),
+    getGuildRoles(),
+  ]);
+  const myName = myTeam?.name ?? "Your team";
+  const oppName = oppTeam?.name ?? "the other team";
+  const post = checkInPost({
+    teamName: myName,
+    teamPing: teamPing(myName, roles),
+    oppPing: teamPing(oppName, roles),
+    bothIn: result.bothIn,
+  });
+  return { myName, oppName, post };
+}
+
+/**
+ * Posts a website check-in to the match channel. A repeat press posts nothing,
+ * the same as a repeat /checkin. The channel ID is read fresh because the caller
+ * may have just opened the channel, after checkInTeam read the row.
+ */
+export async function postCheckInToChannel(matchId: string, result: CheckedIn): Promise<void> {
+  if (result.alreadyIn) return;
+  const { data: m } = await supabaseAdmin
+    .from("matches").select("discord_channel_id").eq("id", matchId).maybeSingle();
+  const channelId = (m?.discord_channel_id as string | null) ?? null;
+  if (!channelId) return;
+  const { post } = await checkInAnnouncement(result);
+  await sendChannelMessage(channelId, post.content, post.embeds, post.allowed_mentions);
+}
+
 // /checkin — the same check-in as the My Team button, from the match's own channel.
 // Teams now sit in that channel while check-in is still outstanding (it opens with
 // the window), so making them leave for the website was the one step nobody did.
@@ -3567,15 +3605,7 @@ async function checkInCmd(userId: string, channelId: string) {
   const result = await checkInTeam(matchId, teamId);
   if (!result.ok) return ephemeralReply(`❌ ${result.error}`);
 
-  const myTeamId = result.isHome ? result.homeTeamId : result.awayTeamId;
-  const oppTeamId = result.isHome ? result.awayTeamId : result.homeTeamId;
-  const [{ data: myTeam }, { data: oppTeam }, roles] = await Promise.all([
-    supabaseAdmin.from("teams").select("name").eq("id", myTeamId).single(),
-    supabaseAdmin.from("teams").select("name").eq("id", oppTeamId).single(),
-    getGuildRoles(),
-  ]);
-  const myName = myTeam?.name ?? "Your team";
-  const oppName = oppTeam?.name ?? "the other team";
+  const { myName, oppName, post } = await checkInAnnouncement(result);
 
   if (result.alreadyIn)
     return ephemeralReply(
@@ -3586,12 +3616,7 @@ async function checkInCmd(userId: string, channelId: string) {
 
   // Only the success announcement is public; every refusal above stays private so a
   // shared match channel doesn't fill with one team's mistakes.
-  const { content, embeds, allowed_mentions } = checkInPost({
-    teamName: myName,
-    teamPing: teamPing(myName, roles),
-    oppPing: teamPing(oppName, roles),
-    bothIn: result.bothIn,
-  });
+  const { content, embeds, allowed_mentions } = post;
 
   // Omitted when empty — no team here has a role — the way sendChannelMessage
   // already drops falsy content, so all three paths send the same shape.

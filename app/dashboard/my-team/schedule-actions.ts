@@ -17,7 +17,7 @@ import {
 } from "@/app/lib/match-embeds";
 import { canonicalStage } from "@/app/dashboard/admin/schedule-utils";
 import { pushToAdmins } from "@/app/lib/push";
-import { checkInTeam, createChannelIfCheckInOpen, processExpiredCheckIns, openReadyMatchChannels, isTournamentActive } from "@/app/lib/discord-bot";
+import { checkInTeam, createChannelIfCheckInOpen, postCheckInToChannel,processExpiredCheckIns, openReadyMatchChannels, isTournamentActive } from "@/app/lib/discord-bot";
 
 type AdminSchedule = { type: string; playAt: string; deadlineAt: string };
 
@@ -327,6 +327,7 @@ export async function checkInForMatch(
   // This stays as the backstop for a window whose pinger tick hasn't landed yet, and
   // no longer waits on the pair being complete: the window being open is enough.
   await createChannelIfCheckInOpen(matchId).catch(() => {});
+  await postCheckInToChannel(matchId, result).catch(() => {});
 
   revalidatePath("/dashboard/my-team");
   return { ok: true };
