@@ -121,6 +121,25 @@ export async function resolveIdentityDiscrepancy(
   return { ok: true };
 }
 
+async function closeReverifiedDiscrepancies(
+  replayId: string,
+  adminId: string,
+  now: string,
+): Promise<{ error?: string }> {
+  const { error } = await supabaseAdmin
+    .from("replay_identity_discrepancies")
+    .update({
+      status: "resolved",
+      resolution: "reverified",
+      admin_reason: "Automatically reverified after admin correction — all players now resolve by verified platform ID.",
+      resolved_by: adminId,
+      resolved_at: now,
+    })
+    .eq("replay_id", replayId)
+    .eq("status", "open");
+  return error ? { error: "Reverified, but the discrepancy could not be closed. Press Reverify again." } : {};
+}
+
 // Re-runs the Step 6 resolver server-side using the per-player identity
 // fields captured at analyze time (name/team/platform/onlineId/identitySource
 // — everything resolveReplayParticipants needs, none of the raw replay
@@ -154,10 +173,19 @@ export async function reverifyGameIdentity(
 
   const { data: certRow } = await supabaseAdmin
     .from("replay_identity_certifications")
-    .select("replay_id, player_resolutions_json")
+    .select("replay_id, certified, player_resolutions_json")
     .eq("replay_id", discrepancy.replay_id)
     .maybeSingle();
   if (!certRow?.replay_id) return { error: "No analyzed replay found for this game." };
+
+  // Certifying clears the stored identities, so a replay that certified while its
+  // discrepancies failed to close has nothing left to re-run — only the close.
+  if (certRow.certified) {
+    const closed = await closeReverifiedDiscrepancies(certRow.replay_id, adminId, new Date().toISOString());
+    if (closed.error) return closed;
+    revalidatePath("/dashboard/admin");
+    return { ok: true, certified: true, message: "Already certified — discrepancy closed." };
+  }
   if (!certRow.player_resolutions_json) {
     return { error: "No stored identity data for this replay — re-upload it to analyze again." };
   }
@@ -190,7 +218,7 @@ export async function reverifyGameIdentity(
   const certified = resolution.players.every(p => p.type === "matched-by-platform-id");
   const now = new Date().toISOString();
 
-  await supabaseAdmin
+  const { error: certError } = await supabaseAdmin
     .from("replay_identity_certifications")
     .update({
       certified,
@@ -201,19 +229,11 @@ export async function reverifyGameIdentity(
       evaluated_at: now,
     })
     .eq("replay_id", certRow.replay_id);
+  if (certError) return { error: "Failed to save the reverification." };
 
   if (certified) {
-    await supabaseAdmin
-      .from("replay_identity_discrepancies")
-      .update({
-        status: "resolved",
-        resolution: "reverified",
-        admin_reason: "Automatically reverified after admin correction — all players now resolve by verified platform ID.",
-        resolved_by: adminId,
-        resolved_at: now,
-      })
-      .eq("replay_id", certRow.replay_id)
-      .eq("status", "open");
+    const closed = await closeReverifiedDiscrepancies(certRow.replay_id, adminId, now);
+    if (closed.error) return closed;
 
     // Only a successful reverification scores. A failed one is a retry the admin
     // is expected to repeat after fixing more data, and success clears

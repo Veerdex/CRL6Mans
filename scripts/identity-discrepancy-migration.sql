@@ -67,6 +67,9 @@ create table if not exists replay_identity_discrepancies (
   created_at                  timestamptz not null default now()
 );
 
+-- The table predates admin_reason, so `create table if not exists` alone never added it.
+alter table replay_identity_discrepancies add column if not exists admin_reason text;
+
 create index if not exists replay_identity_discrepancies_match_id_idx  on replay_identity_discrepancies(match_id);
 create index if not exists replay_identity_discrepancies_replay_id_idx on replay_identity_discrepancies(replay_id);
 create index if not exists replay_identity_discrepancies_status_idx    on replay_identity_discrepancies(status);
