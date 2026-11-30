@@ -6,6 +6,12 @@ import { pushToAllApproved, pushToAdmins, pushToEnteredDraft, pushToTournamentEn
 import { freezeUnfrozenMatchPredictions } from "@/app/lib/match-predictions";
 import { cleanupOrphanedVerificationReplays } from "@/app/lib/platform-account-cleanup";
 import { stampCronHeartbeat } from "@/app/lib/cron-heartbeat";
+import { sendChannelMessage } from "@/app/lib/discord-api";
+import { resolveTournamentRole } from "@/app/lib/solo-team";
+import { normalizeTeamSize } from "@/app/lib/team-size";
+import { getBaseUrl } from "@/app/lib/base-url";
+import { PRESETS } from "@/app/dashboard/season/format-constants";
+import { tournamentStartingSoonPost, START_REMINDER_LEAD_MS, START_REMINDER_LATEST_MS } from "@/app/lib/tournament-embeds";
 
 export const runtime = "nodejs";
 // Draft start / team finalize can do many sequential Discord role calls, so give
@@ -213,6 +219,52 @@ export async function GET(request: Request) {
     await pushToTournamentRoster(r.id, r.join_mode, payload)
       .catch(() => { /* the claim is already stored, so this never retries */ });
     fired.push(`reminder_24h:${r.name}`);
+  }
+
+  // ── 2h announcement ──
+  // Posted to the announcements channel pinging the event role, claimed the same
+  // way as the 24h reminder. Test tournaments are skipped: the channel is public,
+  // so even with the ping contained the whole league would see a fake event.
+  const { data: dueAnnouncements } = await supabaseAdmin
+    .from("tournaments")
+    .select("id, name, join_mode, season_start_at, season_format, team_size, stats_enabled, teams_formed_at")
+    .in("status", ["scheduled", "active"])
+    .is("reminder_2h_sent_at", null)
+    .not("is_test", "is", true)
+    .lte("season_start_at", new Date(now + START_REMINDER_LEAD_MS).toISOString())
+    .gt("season_start_at", new Date(now + START_REMINDER_LATEST_MS).toISOString());
+
+  if (dueAnnouncements?.length) {
+    const { data: ls } = await supabaseAdmin
+      .from("league_settings").select("announcement_channel_id, num_teams").single();
+    const channelId = ls?.announcement_channel_id as string | null;
+    for (const r of channelId ? dueAnnouncements : []) {
+      const { data: claimed } = await supabaseAdmin
+        .from("tournaments")
+        .update({ reminder_2h_sent_at: new Date().toISOString() })
+        .eq("id", r.id)
+        .is("reminder_2h_sent_at", null)
+        .select("id");
+      if (!claimed?.length) continue;
+
+      const role = await resolveTournamentRole().catch(() => null);
+      const presetId = (r.season_format as { preset?: string } | null)?.preset;
+      const post = tournamentStartingSoonPost({
+        roleId: role?.id ?? null,
+        name: r.name,
+        startsAt: new Date(r.season_start_at as string),
+        presetName: PRESETS.find((p) => p.id === presetId)?.name ?? null,
+        teamSize: normalizeTeamSize(r.team_size),
+        // Before teams are formed num_teams is only the cap, not the field.
+        numTeams: r.id === activeId && r.teams_formed_at ? (ls?.num_teams ?? null) : null,
+        statsEnabled: r.stats_enabled ?? true,
+        playerSignups: r.join_mode !== "teams",
+        dashboardUrl: `${getBaseUrl(new URL(request.url).origin)}/dashboard`,
+      });
+      await sendChannelMessage(channelId!, post.content, post.embeds, post.allowed_mentions)
+        .catch(() => { /* the claim is already stored, so this never retries */ });
+      fired.push(`reminder_2h:${r.name}`);
+    }
   }
 
   if (!activeId) return NextResponse.json({ ok: true, fired });

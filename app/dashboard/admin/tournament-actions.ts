@@ -18,6 +18,7 @@ import { cancelFantasyForEvent, endFantasySeason, snapshotFantasySeason } from "
 import { pushToAllApproved, pushToAdmins, pushToTournamentEntrants } from "@/app/lib/push";
 import { DEFAULT_TEAM_SIZE, normalizeTeamSize } from "@/app/lib/team-size";
 import { prizePoolTotal } from "@/app/lib/career-points";
+import { START_REMINDER_LEAD_MS } from "@/app/lib/tournament-embeds";
 
 export type JoinMode = "teams" | "players";
 export type TeamAssignment = "snake_draft" | "auto_balance";
@@ -386,9 +387,17 @@ export async function updateTournament(id: string, input: TournamentInput) {
   const renamed = changedLabels.includes(CHANGE_LABELS.name);
   const otherLabels = changedLabels.filter((l) => l !== CHANGE_LABELS.name);
 
+  // A reminder sent for the old start would otherwise be the only one sent.
+  const rearm: Record<string, null> = {};
+  if (value!.season_start_at && !sameMinute(value!.season_start_at, existing.season_start_at)) {
+    const lead = new Date(value!.season_start_at).getTime() - Date.now();
+    if (lead > 24 * 60 * 60 * 1000) rearm.reminder_24h_sent_at = null;
+    if (lead > START_REMINDER_LEAD_MS) rearm.reminder_2h_sent_at = null;
+  }
+
   const { error: dbError } = await supabaseAdmin
     .from("tournaments")
-    .update({ ...value, updated_at: new Date().toISOString() })
+    .update({ ...value, ...rearm, updated_at: new Date().toISOString() })
     .eq("id", id);
   if (dbError) return { error: dbError.message };
 
@@ -488,7 +497,9 @@ async function updateLiveTournament(id: string, input: TournamentInput) {
     if (!inFuture(seasonStart)) return { error: "The new start time has to be in the future." };
     update.season_start_at = seasonStart;
     // A reminder sent for the old time would otherwise be the only one sent.
-    if (new Date(seasonStart!).getTime() - Date.now() > 24 * 60 * 60 * 1000) update.reminder_24h_sent_at = null;
+    const lead = new Date(seasonStart!).getTime() - Date.now();
+    if (lead > 24 * 60 * 60 * 1000) update.reminder_24h_sent_at = null;
+    if (lead > START_REMINDER_LEAD_MS) update.reminder_2h_sent_at = null;
   }
   if (!teamsFormed && draftStart && seasonStart && new Date(draftStart) >= new Date(seasonStart))
     return { error: "Teams have to be formed before the tournament starts." };
