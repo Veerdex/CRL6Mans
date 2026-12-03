@@ -85,13 +85,15 @@ The admin team will review all details before making a final decision. The playe
 
 ### 5.1 Procedures
 
-Each team may use a maximum of **one substitute player per series**. Using more than one results in a forfeit loss. The opposing team and admins must be notified before the match begins. Subs are drawn from the Sub List on the Master Sheet.
+Sections 5.1–5.5 apply to seasons and to tournaments where players sign up individually.
+
+Each team may use a maximum of **one substitute player per series**. Using more than one results in a forfeit loss. Request a sub before the match begins, from your team page or with the \`/sub\` command in your match channel. The opposing team then accepts or rejects it; if they reject it, you can report the rejection to staff for review.
 
 ### 5.2 Sub Requirements
 
-A substitute must have an average MMR that is **the exact MMR or below** the player they replace. The substitute's Rocket League tracker must be sent to the opposing team for verification.
+A substitute must be an approved player who has turned on sub availability in Settings and who entered the same event (or plays for another team in it). They can't be on either team in the match. Their Rank Value must be **no higher** than that of the player they replace, or at most 100 higher if that player's Rank Value is under 1400.
 
-> Confirmation must be received from the opposing team before the substitution is finalized. If not in the match channel, a screenshot of confirmation from party chat is required.
+> A substitution isn't final until the opposing team accepts it. A sub who plays without that acceptance counts as an unapproved player.
 
 ### 5.3 Right to Suspect
 
@@ -104,6 +106,10 @@ Substitutions are **not permitted during a game** but are allowed between games 
 ### 5.5 Playoff Substitutions
 
 Only permitted in emergencies or pre-communicated scheduling conflicts. Subs may not be pulled from teams currently active in the playoffs. Last-minute substitutions are not permitted — arrange subs in advance if there is any doubt.
+
+### 5.6 Pre-Formed Teams
+
+In tournaments where teams sign up already formed, **substitutes are not available**. Only the players on a team's registered roster may play for it. Fielding anyone else counts as ringing (Section 4.3).
 
 ---
 
