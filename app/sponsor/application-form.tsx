@@ -35,6 +35,7 @@ function Field({ label, hint, required, children }: { label: string; hint?: stri
 
 export function SponsorApplicationForm({ months }: { months: MonthOption[] }) {
   const [picked, setPicked] = useState<string[]>([]);
+  const [brandColor, setBrandColor] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [done, setDone] = useState(false);
   const [pending, startTransition] = useTransition();
@@ -103,9 +104,36 @@ export function SponsorApplicationForm({ months }: { months: MonthOption[] }) {
         <Field label="Banner" hint="Optional wide image for the tournament page. PNG, JPG or WebP, up to 2 MB.">
           <input name="banner" type="file" accept="image/png,image/jpeg,image/webp" className="block text-sm text-zinc-400 file:mr-3 file:rounded-md file:border-0 file:bg-zinc-800 file:px-3 file:py-1.5 file:text-zinc-200" />
         </Field>
-        <Field label="Brand color" hint="Optional.">
-          <input name="brand_color" type="color" defaultValue="#e88a24" className="h-9 w-16 rounded border border-zinc-700 bg-zinc-900" />
-        </Field>
+        {/* A color input can't be empty, so the value lives in a text field that starts
+            blank and the swatch only fills it in. */}
+        <div className="space-y-1.5">
+          <label htmlFor="brand_color" className="text-sm text-zinc-300">Brand color</label>
+          <div className="flex items-center gap-2">
+            <input
+              type="color"
+              aria-label="Pick a brand color"
+              value={brandColor || "#888888"}
+              onChange={(e) => setBrandColor(e.target.value)}
+              className="h-9 w-12 shrink-0 cursor-pointer rounded border border-zinc-700 bg-zinc-900"
+            />
+            <input
+              id="brand_color"
+              name="brand_color"
+              value={brandColor}
+              onChange={(e) => setBrandColor(e.target.value.trim().slice(0, 7))}
+              placeholder="#3366ff"
+              pattern="#[0-9a-fA-F]{6}"
+              title="A hex color such as #3366ff"
+              className={`${input} max-w-36 font-mono`}
+            />
+            {brandColor && (
+              <button type="button" onClick={() => setBrandColor("")} className="text-sm text-zinc-400 hover:text-white">
+                Clear
+              </button>
+            )}
+          </div>
+          <span className="block text-xs text-zinc-500">Optional. Leave blank if you don&apos;t have one.</span>
+        </div>
       </Section>
 
       <Section n={4} title="Tournament">
