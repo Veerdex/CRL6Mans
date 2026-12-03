@@ -14,6 +14,7 @@ import { getPublicSponsors, type PublicSponsor } from "@/app/lib/sponsors-public
 import { getPublicDesigns, type PublicDesign } from "@/app/lib/designs-public";
 import { prizePoolTotal } from "@/app/lib/career-points";
 import { SponsorCard } from "@/app/lib/sponsor-display";
+import { EpicNotices } from "@/app/lib/epic-notices-block";
 import { cropStyle, type MediaCrop } from "@/app/lib/media-crop";
 import { buildTimeline, buildStageStarts } from "@/app/lib/tournament-timeline";
 import { stageEmblem } from "@/app/lib/format-emblems";
@@ -539,6 +540,8 @@ export async function TournamentDetailView({
           <SponsorCard sponsor={sponsor} />
         </div>
       )}
+
+      {tab !== "rules" && <EpicNotices variant="marketing" />}
     </div>
   );
 }

@@ -58,6 +58,15 @@ test("sub line only when teams weren't pre-formed", () => {
   assert.doesNotMatch(prep(tournamentStartingSoonPost({ ...base, playerSignups: false })), /substitute/);
 });
 
+test("carries Epic's two required marketing statements, word for word", () => {
+  const notice = tournamentStartingSoonPost(base).embeds[0].fields!.find((f) => f.name === "Notice")!.value;
+  assert.ok(notice.includes("THIS EVENT IS NOT SPONSORED, ENDORSED, OR ADMINISTERED BY EPIC GAMES, INC."));
+  assert.ok(notice.includes(
+    "THE INFORMATION PLAYERS PROVIDE IN CONNECTION WITH THIS EVENT IS BEING PROVIDED TO EVENT ORGANIZER AND NOT TO EPIC GAMES, INC.",
+  ));
+  assert.ok(notice.length <= 1024);
+});
+
 test("a long name is clamped to Discord's title limit", () => {
   const post = tournamentStartingSoonPost({ ...base, name: "x".repeat(400) });
   assert.equal(post.embeds[0].title!.length, 256);

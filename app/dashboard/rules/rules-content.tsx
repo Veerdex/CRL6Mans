@@ -2,6 +2,7 @@ import { supabaseAdmin } from "@/app/lib/supabase";
 import { RulesEditorShell, RulesEditButton, RulesMarkdownBody } from "./rules-editable";
 import { DEFAULT_RULES_MARKDOWN } from "./rules-default";
 import { filterRulesMarkdown, type RulesContext } from "./rules-filter";
+import { EpicNotices } from "@/app/lib/epic-notices-block";
 
 export async function getRulesMarkdown(): Promise<string> {
   const { data } = await supabaseAdmin.from("league_settings").select("rules_markdown").single();
@@ -27,6 +28,7 @@ export async function RulesContent({
   const displayMarkdown = filterRulesMarkdown(markdown, context);
   return (
     <RulesEditorShell key={markdown} canEdit={canEdit} markdown={markdown} displayMarkdown={displayMarkdown}>
+      <EpicNotices variant="rules" />
       <RulesEditButton />
       <RulesMarkdownBody />
     </RulesEditorShell>

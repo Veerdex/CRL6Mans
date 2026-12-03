@@ -1,4 +1,5 @@
 import { LEGAL } from "@/app/lib/legal";
+import { EPIC_RULES_NOTICES } from "@/app/lib/epic-notices";
 
 const { league, operator, contactEmail, governingState, minimumAge } = LEGAL;
 
@@ -10,6 +11,10 @@ These Terms of Service ("Terms") govern your use of the ${league} website, its D
 ${league} runs drafted Rocket League seasons and tournaments for college players. It is a community-run league.
 
 **${league} is not affiliated with, endorsed by, or sponsored by** Psyonix, Epic Games, the official Collegiate Rocket League, Discord, or any college or university. Rocket League and related marks are trademarks of their respective owners and are used only to describe the game we play.
+
+For every season and tournament run through the Service:
+
+${EPIC_RULES_NOTICES.map((n) => `**${n}**`).join("\n\n")}
 
 ## 2. Eligibility
 

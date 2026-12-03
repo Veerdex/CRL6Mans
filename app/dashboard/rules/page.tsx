@@ -4,6 +4,7 @@ import { isDirectorVerified } from "@/app/lib/players";
 import { getRulesMarkdown, getSeasonMinMmr } from "./rules-content";
 import { RulesEditorShell, RulesEditButton, RulesMarkdownBody } from "./rules-editable";
 import { filterRulesMarkdown, seasonRulesContext } from "./rules-filter";
+import { EpicNotices } from "@/app/lib/epic-notices-block";
 
 export default async function RulesPage() {
   const cookieStore = await cookies();
@@ -43,6 +44,8 @@ export default async function RulesPage() {
         </div>
         <p className="mt-2 text-xs text-zinc-500">Last Modified: May 22nd, 2026</p>
       </div>
+
+      <EpicNotices variant="rules" />
 
       <RulesEditButton />
 

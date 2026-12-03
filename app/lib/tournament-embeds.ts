@@ -7,6 +7,7 @@
 
 import type { DiscordEmbed } from "./discord-api";
 import type { ChannelPost } from "./match-embeds";
+import { EPIC_MARKETING_NOTICES } from "./epic-notices";
 
 const BRAND_ORANGE = 0xe88a24;
 const TITLE_LIMIT = 256;
@@ -62,6 +63,7 @@ export function tournamentStartingSoonPost(args: {
           "`/checkin`, and a team that misses it forfeits.",
       },
       { name: "Before you play", value: prep.join("\n") },
+      { name: "Notice", value: EPIC_MARKETING_NOTICES.join("\n\n") },
     ],
   };
 

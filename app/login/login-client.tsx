@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState, useCallback } from "react";
 import { LeagueStatsButton, LeagueStatsDialog } from "./stats-modal";
+import { EpicNotices } from "@/app/lib/epic-notices-block";
 
 const VIDEO_ID = "NBFVztq7OlU";
 const IDLE_MS = 3000;  // mouse-still delay before the login card fades out
@@ -227,6 +228,7 @@ export function LoginClient({ error }: { error?: string }) {
           <a href="/terms" className="underline hover:text-zinc-300">Terms of Service</a> and{" "}
           <a href="/privacy" className="underline hover:text-zinc-300">Privacy Policy</a>.
         </p>
+        <EpicNotices variant="marketing" />
       </div>
 
       {/* A sibling of the card, never a child: the card's backdrop-blur makes it

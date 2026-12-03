@@ -6,6 +6,7 @@ import { registerPlayer } from "./actions";
 import { SensitiveInfoModal } from "./sensitive-info-modal";
 import { checkUploadFile, DOCUMENT_TYPES, MAX_UPLOAD_LABEL } from "@/app/lib/upload-limits";
 import { LEGAL } from "@/app/lib/legal";
+import { EpicNotices } from "@/app/lib/epic-notices-block";
 
 export type ExistingPlayerData = {
   tracker_url: string;
@@ -152,6 +153,8 @@ export function RegisterForm({ isResubmit, existing }: Props) {
           <a href="/privacy" target="_blank" rel="noopener noreferrer" className="text-indigo-400 hover:text-indigo-300 underline">Privacy Policy</a>.
         </span>
       </label>
+
+      <EpicNotices variant="rules" />
 
       {state?.error && (
         <p className="text-sm text-red-400">{state.error}</p>
