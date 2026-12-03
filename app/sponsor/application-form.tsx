@@ -3,9 +3,15 @@
 import { useState, useTransition, type ReactNode } from "react";
 import { submitSponsorApplication } from "./actions";
 import { formatPromoDescription } from "@/app/lib/sponsor-promo";
-import { SPONSOR_MAX_MONTHLY, SPONSOR_MAX_MONTHS_PER_APPLICATION, SPONSOR_MIN_MONTHLY } from "@/app/lib/sponsor-months";
+import {
+  SPONSOR_MAX_MONTHLY,
+  SPONSOR_MAX_MONTHS_PER_APPLICATION,
+  SPONSOR_MIN_MONTHLY,
+  SUMMER_LEAGUE_PRICE,
+} from "@/app/lib/sponsor-months";
 
 type MonthOption = { key: string; label: string; booked: boolean };
+type SummerOption = { year: number; booked: boolean };
 
 const input =
   "w-full rounded-lg border border-zinc-700 bg-zinc-950 px-3 py-2 text-sm text-white placeholder:text-zinc-600 focus:border-indigo-500 focus:outline-none";
@@ -36,8 +42,9 @@ function Field({ label, hint, required, children }: { label: string; hint?: stri
   );
 }
 
-export function SponsorApplicationForm({ months }: { months: MonthOption[] }) {
+export function SponsorApplicationForm({ months, summer }: { months: MonthOption[]; summer: SummerOption }) {
   const [picked, setPicked] = useState<string[]>([]);
+  const [summerPicked, setSummerPicked] = useState(false);
   const [amount, setAmount] = useState(String(SPONSOR_MIN_MONTHLY));
   const amountValue = Number(amount);
   const amountOk = Number.isInteger(amountValue) && amountValue >= SPONSOR_MIN_MONTHLY && amountValue <= SPONSOR_MAX_MONTHLY;
@@ -89,8 +96,8 @@ export function SponsorApplicationForm({ months }: { months: MonthOption[] }) {
       onSubmit={(e) => {
         e.preventDefault();
         const form = new FormData(e.currentTarget);
-        if (picked.length === 0) {
-          setError("Pick at least one month.");
+        if (picked.length === 0 && !summerPicked) {
+          setError("Pick at least one month or the Summer League.");
           return;
         }
         setError(null);
@@ -215,9 +222,33 @@ export function SponsorApplicationForm({ months }: { months: MonthOption[] }) {
       </Section>
 
       <Section n={5} title="Tournament">
+        <label
+          className={`flex items-start gap-3 rounded-lg border px-3 py-3 text-sm ${
+            summer.booked
+              ? "cursor-not-allowed border-zinc-800 text-zinc-600"
+              : summerPicked
+                ? "cursor-pointer border-orange-500 bg-orange-950 text-white"
+                : "cursor-pointer border-zinc-700 text-zinc-300 hover:border-zinc-500"
+          }`}
+        >
+          <input
+            type="checkbox"
+            name="summer_league"
+            disabled={summer.booked}
+            checked={summerPicked}
+            onChange={(e) => setSummerPicked(e.target.checked)}
+            className="mt-0.5 accent-orange-500"
+          />
+          <span>
+            <span className="font-semibold">Summer League {summer.year}</span> · May–August · ${SUMMER_LEAGUE_PRICE}
+            <span className="block text-xs text-zinc-500">
+              {summer.booked ? "Already sponsored." : "The whole season, with all of it going into the prize pool."}
+            </span>
+          </span>
+        </label>
         <div className="space-y-2">
           <p className="text-sm text-zinc-300">
-            Months to sponsor<span className="text-orange-400"> *</span>
+            Monthly tournaments{!summerPicked && <span className="text-orange-400"> *</span>}
           </p>
           <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
             {months.map((m) => {
@@ -250,8 +281,11 @@ export function SponsorApplicationForm({ months }: { months: MonthOption[] }) {
               );
             })}
           </div>
-          <p className="text-xs text-zinc-500">Up to {SPONSOR_MAX_MONTHS_PER_APPLICATION} months per application.</p>
+          <p className="text-xs text-zinc-500">
+            Up to {SPONSOR_MAX_MONTHS_PER_APPLICATION} months per application. Optional if you picked the Summer League.
+          </p>
         </div>
+        {picked.length > 0 && (
         <Field
           label="Prize pool per month"
           required
@@ -281,6 +315,7 @@ export function SponsorApplicationForm({ months }: { months: MonthOption[] }) {
             )}
           </div>
         </Field>
+        )}
         <Field label="Tournament name" hint="Optional. Leave blank and we'll name it after your business.">
           <input name="tournament_name" maxLength={80} placeholder="e.g. Acme Cup" className={input} />
         </Field>

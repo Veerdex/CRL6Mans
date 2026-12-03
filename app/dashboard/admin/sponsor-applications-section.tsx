@@ -3,7 +3,7 @@ import { decrypt } from "@/app/lib/session";
 import { isDirectorVerified } from "@/app/lib/players";
 import { supabaseAdmin } from "@/app/lib/supabase";
 import { formatPromoDescription } from "@/app/lib/sponsor-promo";
-import { monthLabel } from "@/app/lib/sponsor-months";
+import { monthLabel, summerLeagueMonthKeys, SUMMER_LEAGUE_PRICE } from "@/app/lib/sponsor-months";
 import { AdminSubSection } from "./admin-sub-section";
 import { ApplicationReviewButtons } from "./sponsor-application-review";
 import { SponsorContactLines } from "./sponsor-contact";
@@ -23,7 +23,8 @@ type Application = {
   banner_url: string | null;
   brand_color: string | null;
   months: string[];
-  monthly_amount: number;
+  monthly_amount: number | null;
+  summer_league_year: number | null;
   tournament_name: string | null;
   notes: string | null;
   promo_code: string | null;
@@ -34,7 +35,7 @@ type Application = {
 };
 
 const COLUMNS =
-  "id, status, business_name, website, business_description, contact_name, contact_email, contact_discord, logo_url, banner_url, brand_color, months, monthly_amount, tournament_name, notes, promo_code, promo_description, reviewed_at, reject_reason, created_at";
+  "id, status, business_name, website, business_description, contact_name, contact_email, contact_discord, logo_url, banner_url, brand_color, months, monthly_amount, summer_league_year, tournament_name, notes, promo_code, promo_description, reviewed_at, reject_reason, created_at";
 
 export async function SponsorApplicationsSection() {
   const session = await decrypt((await cookies()).get("session")?.value);
@@ -83,7 +84,9 @@ export async function SponsorApplicationsSection() {
                       {a.status === "approved" ? "Approved" : "Rejected"}
                     </span>
                     <span className="text-zinc-500">
-                      {a.months.map(monthLabel).join(", ")}
+                      {[a.summer_league_year && `Summer League ${a.summer_league_year}`, ...a.months.map(monthLabel)]
+                        .filter(Boolean)
+                        .join(", ")}
                       {a.reviewed_at && <> · {new Date(a.reviewed_at).toLocaleDateString()}</>}
                     </span>
                   </div>
@@ -102,7 +105,9 @@ export async function SponsorApplicationsSection() {
 }
 
 function ApplicationCard({ app, booked }: { app: Application; booked: Set<string> }) {
-  const clashes = app.months.filter((m) => booked.has(m));
+  const summerMonths = app.summer_league_year ? summerLeagueMonthKeys(app.summer_league_year) : [];
+  const summerClash = summerMonths.some((m) => booked.has(m));
+  const clashes = [...app.months, ...summerMonths].filter((m) => booked.has(m));
   const promo = formatPromoDescription(app.promo_description, app.promo_code);
 
   return (
@@ -127,17 +132,27 @@ function ApplicationCard({ app, booked }: { app: Application; booked: Set<string
         <Item label="Contact">
           <SponsorContactLines name={app.contact_name} email={app.contact_email} discord={app.contact_discord} />
         </Item>
-        <Item label="Months">
-          {app.months.map((m) => (
-            <span key={m} className={`mr-2 ${booked.has(m) ? "text-red-400" : ""}`}>
-              {monthLabel(m)}
-              {booked.has(m) && " (booked)"}
+        {app.summer_league_year && (
+          <Item label="Summer League">
+            <span className={summerClash ? "text-red-400" : ""}>
+              {app.summer_league_year} (May–August){summerClash && " (booked)"}
             </span>
-          ))}
-          <span className="text-zinc-500">
-            · ${app.monthly_amount}/month, ${app.monthly_amount * app.months.length} total
-          </span>
-        </Item>
+            <span className="text-zinc-500"> · ${SUMMER_LEAGUE_PRICE}</span>
+          </Item>
+        )}
+        {app.months.length > 0 && app.monthly_amount !== null && (
+          <Item label="Months">
+            {app.months.map((m) => (
+              <span key={m} className={`mr-2 ${booked.has(m) ? "text-red-400" : ""}`}>
+                {monthLabel(m)}
+                {booked.has(m) && " (booked)"}
+              </span>
+            ))}
+            <span className="text-zinc-500">
+              · ${app.monthly_amount}/month, ${app.monthly_amount * app.months.length} total
+            </span>
+          </Item>
+        )}
         {app.tournament_name && <Item label="Tournament name">{app.tournament_name}</Item>}
         {app.brand_color && (
           <Item label="Brand color">

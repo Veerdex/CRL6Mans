@@ -7,6 +7,8 @@ import { pushToAdmins } from "@/app/lib/push";
 import {
   bookableMonths,
   isMonthKey,
+  nextSummerLeagueYear,
+  summerLeagueMonthKeys,
   SPONSOR_MAX_MONTHLY,
   SPONSOR_MAX_MONTHS_PER_APPLICATION,
   SPONSOR_MIN_MONTHLY,
@@ -44,21 +46,27 @@ export async function submitSponsorApplication(form: FormData): Promise<ApplyRes
   const promoError = promoProblem(promoCode, promoDescription);
   if (promoError) return { ok: false, message: promoError };
 
-  const open = new Set(bookableMonths(new Date()));
+  const now = new Date();
+  const open = new Set(bookableMonths(now));
   const months = [...new Set(form.getAll("months").filter((m): m is string => typeof m === "string"))].sort();
-  if (months.length === 0) return { ok: false, message: "Pick at least one month." };
+  const summerYear = form.get("summer_league") === "on" ? nextSummerLeagueYear(now) : null;
+  if (months.length === 0 && summerYear === null) return { ok: false, message: "Pick at least one month or the Summer League." };
   if (months.length > SPONSOR_MAX_MONTHS_PER_APPLICATION)
     return { ok: false, message: `Pick at most ${SPONSOR_MAX_MONTHS_PER_APPLICATION} months per application.` };
   if (months.some((m) => !isMonthKey(m) || !open.has(m))) return { ok: false, message: "One of the months picked can't be booked." };
 
-  const monthlyAmount = Number(text(form, "monthly_amount", 10));
-  if (!Number.isInteger(monthlyAmount) || monthlyAmount < SPONSOR_MIN_MONTHLY || monthlyAmount > SPONSOR_MAX_MONTHLY)
-    return { ok: false, message: `The monthly amount must be a whole number of dollars from $${SPONSOR_MIN_MONTHLY} to $${SPONSOR_MAX_MONTHLY}.` };
+  let monthlyAmount: number | null = null;
+  if (months.length > 0) {
+    monthlyAmount = Number(text(form, "monthly_amount", 10));
+    if (!Number.isInteger(monthlyAmount) || monthlyAmount < SPONSOR_MIN_MONTHLY || monthlyAmount > SPONSOR_MAX_MONTHLY)
+      return { ok: false, message: `The monthly amount must be a whole number of dollars from $${SPONSOR_MIN_MONTHLY} to $${SPONSOR_MAX_MONTHLY}.` };
+  }
 
   if (form.get("agree") !== "on") return { ok: false, message: "You need to accept the Sponsorship Terms." };
 
-  const { data: booked } = await supabaseAdmin.from("sponsor_bookings").select("month").in("month", months);
-  if (booked && booked.length > 0) return { ok: false, message: "One of the months you picked was just booked. Please choose again." };
+  const wanted = summerYear === null ? months : [...months, ...summerLeagueMonthKeys(summerYear)];
+  const { data: booked } = await supabaseAdmin.from("sponsor_bookings").select("month").in("month", wanted);
+  if (booked && booked.length > 0) return { ok: false, message: "Something you picked was just booked. Please choose again." };
 
   const [{ count: byEmail }, { count: total }] = await Promise.all([
     supabaseAdmin.from("sponsor_applications").select("id", { count: "exact", head: true }).eq("status", "pending").eq("contact_email", contactEmail),
@@ -98,6 +106,7 @@ export async function submitSponsorApplication(form: FormData): Promise<ApplyRes
     brand_color: brandColor,
     months,
     monthly_amount: monthlyAmount,
+    summer_league_year: summerYear,
     tournament_name: tournamentName,
     notes,
     promo_code: promoCode,
@@ -110,11 +119,16 @@ export async function submitSponsorApplication(form: FormData): Promise<ApplyRes
   }
   // The business name is the applicant's own text, and this form is public; push
   // bodies render as plain text, so length is the only thing to bound.
-  const monthCount = months.length === 1 ? "1 month" : `${months.length} months`;
+  const what = [
+    summerYear !== null ? `the ${summerYear} Summer League` : null,
+    months.length === 0 ? null : months.length === 1 ? "1 month" : `${months.length} months`,
+  ]
+    .filter(Boolean)
+    .join(" and ");
   await pushToAdmins(
     {
       title: "New Sponsor Application",
-      body: `${businessName.slice(0, 60)} applied to sponsor ${monthCount}.`,
+      body: `${businessName.slice(0, 60)} applied to sponsor ${what}.`,
       url: "/dashboard/admin?section=sponsors&tab=applications",
       tag: "sponsor-application",
     },

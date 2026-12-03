@@ -4,7 +4,14 @@ import { APP_NAME } from "@/app/lib/constants";
 import { supabaseAdmin } from "@/app/lib/supabase";
 import { getPublicLeagueStats, type PublicLeagueStats } from "@/app/lib/public-league-stats";
 import { PublicDocFrame } from "@/app/lib/legal-document";
-import { bookableMonths, monthLabel, SPONSOR_MIN_MONTHLY } from "@/app/lib/sponsor-months";
+import {
+  bookableMonths,
+  monthLabel,
+  nextSummerLeagueYear,
+  SPONSOR_MIN_MONTHLY,
+  summerLeagueMonthKeys,
+  SUMMER_LEAGUE_PRICE,
+} from "@/app/lib/sponsor-months";
 import { SponsorApplicationForm } from "./application-form";
 import { ActivityChart } from "./activity-chart";
 
@@ -23,13 +30,17 @@ function Stat({ value, label }: { value: string; label: string }) {
 }
 
 export default async function SponsorPage() {
-  const months = bookableMonths(new Date());
+  const now = new Date();
+  const months = bookableMonths(now);
+  const summerYear = nextSummerLeagueYear(now);
+  const summerMonths = summerLeagueMonthKeys(summerYear);
   const [stats, bookedRes] = await Promise.all([
     getPublicLeagueStats().catch((): PublicLeagueStats | null => null),
-    supabaseAdmin.from("sponsor_bookings").select("month").in("month", months),
+    supabaseAdmin.from("sponsor_bookings").select("month").in("month", [...months, ...summerMonths]),
   ]);
   const booked = new Set((bookedRes.data ?? []).map((r) => r.month as string));
   const monthOptions = months.map((key) => ({ key, label: monthLabel(key), booked: booked.has(key) }));
+  const summerOption = { year: summerYear, booked: summerMonths.some((m) => booked.has(m)) };
 
   return (
     <PublicDocFrame>
@@ -39,7 +50,8 @@ export default async function SponsorPage() {
         <p className="leading-relaxed">
           From <strong className="text-white">${SPONSOR_MIN_MONTHLY} a month</strong>, {APP_NAME}{" "}
           runs a tournament under your name. You choose the amount, and all of it goes into that tournament&apos;s prize pool, so your money goes
-          to the players competing in your event.
+          to the players competing in your event. Or sponsor the whole{" "}
+          <strong className="text-white">Summer League</strong>, our flagship season, for ${fmt(SUMMER_LEAGUE_PRICE)}.
         </p>
       </header>
 
@@ -69,8 +81,31 @@ export default async function SponsorPage() {
         </ul>
         <p className="mt-3 text-sm text-zinc-500">
           One sponsor per month, so each event has a single sponsor. You can book several months, including consecutive
-          ones. Payment is by Stripe invoice once your application is approved.
+          ones. Monthly tournaments run September through April; May through August belong to the Summer League below.
+          Payment is by Stripe invoice once your application is approved.
         </p>
+      </section>
+
+      <section className="mt-8">
+        <h2 className="text-xl font-bold text-white mb-3">Summer League {summerOption.year}</h2>
+        <div className="relative z-10 rounded-xl border border-orange-500/40 bg-zinc-900 p-5 space-y-3">
+          <p className="leading-relaxed">
+            Our flagship event, held every summer from <strong className="text-white">May through August</strong>. One
+            sponsor puts their name on the whole season for <strong className="text-white">${fmt(SUMMER_LEAGUE_PRICE)}</strong>,
+            and all of it goes into the season&apos;s prize pool.
+          </p>
+          <ul className="list-disc pl-5 space-y-1.5 text-sm">
+            <li>A drafted 3v3 season. Last summer, 32 teams took part.</li>
+            <li>7 weeks of group stage: four groups of eight, each team playing every team in its group.</li>
+            <li>Group winners go straight to the upper bracket; 2nd–5th place play a 16-team Swiss stage.</li>
+            <li>The Swiss top 8 join the group winners in a 12-team playoff bracket.</li>
+            <li>
+              Your name and branding on the season, its draft and playoffs, and its Discord announcements all summer, plus
+              everything listed under What you get.
+            </li>
+          </ul>
+          <p className="text-sm text-zinc-500">One sponsor per season. Choose it in the application below.</p>
+        </div>
       </section>
 
       <section className="mt-10">
@@ -80,7 +115,7 @@ export default async function SponsorPage() {
           <Link href="/sponsor/terms" className="text-indigo-400 hover:text-indigo-300 underline">Sponsorship Terms</Link>{" "}
           before applying.
         </p>
-        <SponsorApplicationForm months={monthOptions} />
+        <SponsorApplicationForm months={monthOptions} summer={summerOption} />
       </section>
     </PublicDocFrame>
   );
