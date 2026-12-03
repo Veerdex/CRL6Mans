@@ -37,7 +37,7 @@ export default async function SponsorPage() {
         <h1 className="text-3xl font-bold text-white">Become a Sponsor</h1>
         <p className="leading-relaxed">
           For <strong className="text-white">${SPONSOR_MONTHLY_PRICE} a month</strong>, {APP_NAME} runs a tournament
-          under your name. The whole ${SPONSOR_MONTHLY_PRICE} goes into that tournament&apos;s prize pool, so your money
+          under your name. The whole ${SPONSOR_MONTHLY_PRICE}{" "}goes into that tournament&apos;s prize pool, so your money
           goes to the players competing in your event.
         </p>
       </header>
