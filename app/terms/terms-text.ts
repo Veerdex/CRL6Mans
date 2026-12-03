@@ -21,7 +21,7 @@ ${EPIC_RULES_NOTICES.map((n) => `**${n}**`).join("\n\n")}
 To register as a player you must:
 
 - be at least **${minimumAge} years old**;
-- attend, or have attended, an eligible college or university as defined in the league [Rules](/dashboard/rules) (currently, a school located west of the Mississippi River), and be able to show proof;
+- attend, or have attended, an eligible college or university as defined in the league [Rules](/rules) (currently, a school located west of the Mississippi River), and be able to show proof;
 - have a Discord account in good standing and be a member of our Discord server;
 - hold only **one** account — no alternate accounts, and no sharing an account with anyone else.
 
@@ -33,7 +33,7 @@ You log in with Discord. You are responsible for activity on your account and fo
 
 ## 4. Conduct
 
-You agree to follow the league [Rules](/dashboard/rules), which form part of these Terms, and not to:
+You agree to follow the league [Rules](/rules), which form part of these Terms, and not to:
 
 - cheat, use exploits or third-party tools that give an unfair advantage, or let anyone else play on your account;
 - misrepresent your skill (for example, smurfing or understating your ranks), your identity or your school;

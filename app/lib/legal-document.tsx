@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import Link from "next/link";
 import ReactMarkdown, { type Components } from "react-markdown";
 import remarkGfm from "remark-gfm";
@@ -26,7 +27,24 @@ const components: Components = {
 };
 
 // Public, outside /dashboard: a visitor has to be able to read these before
-// they log in, and the login page promises they agree to them.
+// they log in, and the login page promises they agree to them. /rules shares
+// the frame because the Terms incorporate the Rules.
+export function PublicDocFrame({ children }: { children: ReactNode }) {
+  return (
+    <main className="min-h-dvh bg-zinc-950 px-4 py-10 sm:px-6">
+      <article className="mx-auto max-w-3xl text-zinc-400">
+        <nav className="mb-8 flex flex-wrap gap-4 text-sm">
+          <Link href="/login" className="text-zinc-500 hover:text-zinc-300">← CRL West 6Mans</Link>
+          <Link href="/terms" className="text-zinc-500 hover:text-zinc-300">Terms of Service</Link>
+          <Link href="/privacy" className="text-zinc-500 hover:text-zinc-300">Privacy Policy</Link>
+          <Link href="/rules" className="text-zinc-500 hover:text-zinc-300">Rules</Link>
+        </nav>
+        {children}
+      </article>
+    </main>
+  );
+}
+
 export function LegalDocument({
   title,
   effective,
@@ -39,14 +57,7 @@ export function LegalDocument({
   const placeholders = legalPlaceholdersRemaining();
 
   return (
-    <main className="min-h-dvh bg-zinc-950 px-4 py-10 sm:px-6">
-      <article className="mx-auto max-w-3xl text-zinc-400">
-        <nav className="mb-8 flex flex-wrap gap-4 text-sm">
-          <Link href="/login" className="text-zinc-500 hover:text-zinc-300">← CRL West 6Mans</Link>
-          <Link href="/terms" className="text-zinc-500 hover:text-zinc-300">Terms of Service</Link>
-          <Link href="/privacy" className="text-zinc-500 hover:text-zinc-300">Privacy Policy</Link>
-        </nav>
-
+    <PublicDocFrame>
         {placeholders.length > 0 && (
           <div className="mb-6 rounded-lg border border-amber-700/50 bg-amber-950/40 px-4 py-3 text-sm text-amber-300">
             Draft — not yet in effect. Unfilled: {placeholders.join(", ")}.
@@ -59,7 +70,6 @@ export function LegalDocument({
         <ReactMarkdown remarkPlugins={[remarkGfm]} components={components}>
           {markdown}
         </ReactMarkdown>
-      </article>
-    </main>
+    </PublicDocFrame>
   );
 }
