@@ -131,15 +131,15 @@ In a Best of 7 series, each team gets **one tactical timeout** (max 2 minutes). 
 
 ### 7.1 Match Channels
 
-Dedicated match channels are created for competing teams each round. All official communication must take place in these channels. Teams may request an early channel from admins if they wish to play before their scheduled round.
+Dedicated match channels are created for competing teams each round. All official communication must take place in these channels.
 
-### 7.2 Confirming Gametime
+### 7.2 Confirming Gametime (Seasons)
 
 Teams are solely responsible for managing their own scheduling. Admins will not accept excuses for missed matches due to scheduling confusion. Once a match time is confirmed, notify a tournament organizer for documentation. Failure to appear at a confirmed time may result in a forfeit loss.
 
-### 7.3 Rescheduling
+### 7.3 Rescheduling (Seasons)
 
-Matches may be rescheduled but must be completed within their designated round by that round's deadline. Matches cannot be postponed into a subsequent round.
+Matches may be rescheduled but must be completed within their designated round by that round's deadline. Matches cannot be postponed into a subsequent round. Teams may request an early channel from admins if they wish to play before their scheduled round.
 
 ### 7.4 Match Reporting
 
