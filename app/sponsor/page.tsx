@@ -4,7 +4,7 @@ import { APP_NAME } from "@/app/lib/constants";
 import { supabaseAdmin } from "@/app/lib/supabase";
 import { getPublicLeagueStats, type PublicLeagueStats } from "@/app/lib/public-league-stats";
 import { PublicDocFrame } from "@/app/lib/legal-document";
-import { bookableMonths, monthLabel, SPONSOR_MONTHLY_PRICE } from "@/app/lib/sponsor-months";
+import { bookableMonths, monthLabel, SPONSOR_MIN_MONTHLY } from "@/app/lib/sponsor-months";
 import { SponsorApplicationForm } from "./application-form";
 
 export const metadata: Metadata = { title: "Become a Sponsor" };
@@ -36,9 +36,9 @@ export default async function SponsorPage() {
         <p className="text-sm font-semibold uppercase tracking-wide text-orange-400">Sponsorship</p>
         <h1 className="text-3xl font-bold text-white">Become a Sponsor</h1>
         <p className="leading-relaxed">
-          For <strong className="text-white">${SPONSOR_MONTHLY_PRICE} a month</strong>, {APP_NAME} runs a tournament
-          under your name. The whole ${SPONSOR_MONTHLY_PRICE}{" "}goes into that tournament&apos;s prize pool, so your money
-          goes to the players competing in your event.
+          From <strong className="text-white">${SPONSOR_MIN_MONTHLY} a month</strong>, {APP_NAME}{" "}
+          runs a tournament under your name. You choose the amount, and all of it goes into that tournament&apos;s prize pool, so your money goes
+          to the players competing in your event.
         </p>
       </header>
 

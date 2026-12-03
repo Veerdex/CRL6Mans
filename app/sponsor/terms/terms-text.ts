@@ -1,12 +1,12 @@
 import { LEGAL } from "@/app/lib/legal";
-import { SPONSOR_MONTHLY_PRICE } from "@/app/lib/sponsor-months";
+import { SPONSOR_MIN_MONTHLY } from "@/app/lib/sponsor-months";
 
 export const SPONSOR_TERMS_MARKDOWN = `
 These Sponsorship Terms are an agreement between the business applying to sponsor ("**you**") and **${LEGAL.operator}**, who runs ${LEGAL.league} ("**we**"). They apply alongside our [Terms of Service](/terms) and [Privacy Policy](/privacy).
 
 ## 1. What a sponsorship is
 - A sponsorship covers **one calendar month**. Each month has at most one sponsor. You may apply for several months, including consecutive ones.
-- The fee is **$${SPONSOR_MONTHLY_PRICE} per month**. That money is the prize pool of the tournament we run that month under your name. We may add league money on top; we never take any of the ${SPONSOR_MONTHLY_PRICE} as a fee.
+- The fee is the **monthly amount you choose when you apply**, at least **$${SPONSOR_MIN_MONTHLY} per month**. That money is the prize pool of the tournament we run that month under your name. We may add league money on top; we never take any of your amount as a fee.
 - Submitting an application does not book a month. A month is yours only once we approve the application **and** the invoice for it is paid.
 
 ## 2. Payment

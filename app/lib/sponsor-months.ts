@@ -2,7 +2,10 @@
 // `date` columns. There is no canonical league timezone, so these are never
 // turned into instants — a month is a month for every viewer.
 
-export const SPONSOR_MONTHLY_PRICE = 100;
+// The sponsor chooses how much goes into each month's prize pool, in whole dollars.
+// The ceiling only stops a typo from turning into a five-figure invoice.
+export const SPONSOR_MIN_MONTHLY = 50;
+export const SPONSOR_MAX_MONTHLY = 5000;
 export const SPONSOR_MONTHS_AHEAD = 12;
 export const SPONSOR_MAX_MONTHS_PER_APPLICATION = 6;
 

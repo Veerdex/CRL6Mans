@@ -4,7 +4,13 @@ import { supabaseAdmin } from "@/app/lib/supabase";
 import { deleteBlobs } from "@/app/lib/blob-cleanup";
 import { formText as text, httpUrl, isEmail, promoProblem, readSponsorImage as readImage, uploadSponsorImage, type SponsorImage } from "@/app/lib/sponsor-validation";
 import { pushToAdmins } from "@/app/lib/push";
-import { bookableMonths, isMonthKey, SPONSOR_MAX_MONTHS_PER_APPLICATION } from "@/app/lib/sponsor-months";
+import {
+  bookableMonths,
+  isMonthKey,
+  SPONSOR_MAX_MONTHLY,
+  SPONSOR_MAX_MONTHS_PER_APPLICATION,
+  SPONSOR_MIN_MONTHLY,
+} from "@/app/lib/sponsor-months";
 
 export type ApplyResult = { ok: true } | { ok: false; message: string };
 
@@ -44,6 +50,10 @@ export async function submitSponsorApplication(form: FormData): Promise<ApplyRes
   if (months.length > SPONSOR_MAX_MONTHS_PER_APPLICATION)
     return { ok: false, message: `Pick at most ${SPONSOR_MAX_MONTHS_PER_APPLICATION} months per application.` };
   if (months.some((m) => !isMonthKey(m) || !open.has(m))) return { ok: false, message: "One of the months picked can't be booked." };
+
+  const monthlyAmount = Number(text(form, "monthly_amount", 10));
+  if (!Number.isInteger(monthlyAmount) || monthlyAmount < SPONSOR_MIN_MONTHLY || monthlyAmount > SPONSOR_MAX_MONTHLY)
+    return { ok: false, message: `The monthly amount must be a whole number of dollars from $${SPONSOR_MIN_MONTHLY} to $${SPONSOR_MAX_MONTHLY}.` };
 
   if (form.get("agree") !== "on") return { ok: false, message: "You need to accept the Sponsorship Terms." };
 
@@ -87,6 +97,7 @@ export async function submitSponsorApplication(form: FormData): Promise<ApplyRes
     banner_url: bannerUrl,
     brand_color: brandColor,
     months,
+    monthly_amount: monthlyAmount,
     tournament_name: tournamentName,
     notes,
     promo_code: promoCode,

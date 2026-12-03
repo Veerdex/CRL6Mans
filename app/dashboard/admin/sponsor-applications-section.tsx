@@ -3,7 +3,7 @@ import { decrypt } from "@/app/lib/session";
 import { isDirectorVerified } from "@/app/lib/players";
 import { supabaseAdmin } from "@/app/lib/supabase";
 import { formatPromoDescription } from "@/app/lib/sponsor-promo";
-import { monthLabel, SPONSOR_MONTHLY_PRICE } from "@/app/lib/sponsor-months";
+import { monthLabel } from "@/app/lib/sponsor-months";
 import { AdminSubSection } from "./admin-sub-section";
 import { ApplicationReviewButtons } from "./sponsor-application-review";
 import { SponsorContactLines } from "./sponsor-contact";
@@ -23,6 +23,7 @@ type Application = {
   banner_url: string | null;
   brand_color: string | null;
   months: string[];
+  monthly_amount: number;
   tournament_name: string | null;
   notes: string | null;
   promo_code: string | null;
@@ -33,7 +34,7 @@ type Application = {
 };
 
 const COLUMNS =
-  "id, status, business_name, website, business_description, contact_name, contact_email, contact_discord, logo_url, banner_url, brand_color, months, tournament_name, notes, promo_code, promo_description, reviewed_at, reject_reason, created_at";
+  "id, status, business_name, website, business_description, contact_name, contact_email, contact_discord, logo_url, banner_url, brand_color, months, monthly_amount, tournament_name, notes, promo_code, promo_description, reviewed_at, reject_reason, created_at";
 
 export async function SponsorApplicationsSection() {
   const session = await decrypt((await cookies()).get("session")?.value);
@@ -133,7 +134,9 @@ function ApplicationCard({ app, booked }: { app: Application; booked: Set<string
               {booked.has(m) && " (booked)"}
             </span>
           ))}
-          <span className="text-zinc-500">· ${SPONSOR_MONTHLY_PRICE * app.months.length} total</span>
+          <span className="text-zinc-500">
+            · ${app.monthly_amount}/month, ${app.monthly_amount * app.months.length} total
+          </span>
         </Item>
         {app.tournament_name && <Item label="Tournament name">{app.tournament_name}</Item>}
         {app.brand_color && (

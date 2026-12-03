@@ -25,7 +25,7 @@ A sponsor with booked months is shown to players only during a month whose booki
 - **Migration:** `sponsor_bookings.stripe_invoice_id text` (and the sponsor's Stripe customer ID on `sponsors`). Apply before pushing.
 - **On approve** (`approveSponsorApplication` in `app/dashboard/admin/sponsor-application-actions.ts`), after the `approve_sponsor_application` RPC succeeds:
   - create a Stripe customer from the application's `contact_email` / `business_name`
-  - create one invoice per booked month for `SPONSOR_MONTHLY_PRICE` (`app/lib/sponsor-months.ts`), `collection_method: send_invoice`, due on the 1st of that month, and send it
+  - create one invoice per booked month for the application's `monthly_amount`, `collection_method: send_invoice`, due on the 1st of that month, and send it
   - store each invoice ID on its booking row
   - a Stripe failure must not undo the approval: the months are already booked, so report the error and allow a retry
 - **Webhook** `app/api/stripe/webhook/route.ts`: verify the signature, then on `invoice.paid` set `sponsor_bookings.paid = true` for that invoice. Idempotent, since Stripe retries.

@@ -3,7 +3,7 @@
 import { useState, useTransition, type ReactNode } from "react";
 import { submitSponsorApplication } from "./actions";
 import { formatPromoDescription } from "@/app/lib/sponsor-promo";
-import { SPONSOR_MAX_MONTHS_PER_APPLICATION, SPONSOR_MONTHLY_PRICE } from "@/app/lib/sponsor-months";
+import { SPONSOR_MAX_MONTHLY, SPONSOR_MAX_MONTHS_PER_APPLICATION, SPONSOR_MIN_MONTHLY } from "@/app/lib/sponsor-months";
 
 type MonthOption = { key: string; label: string; booked: boolean };
 
@@ -38,6 +38,9 @@ function Field({ label, hint, required, children }: { label: string; hint?: stri
 
 export function SponsorApplicationForm({ months }: { months: MonthOption[] }) {
   const [picked, setPicked] = useState<string[]>([]);
+  const [amount, setAmount] = useState(String(SPONSOR_MIN_MONTHLY));
+  const amountValue = Number(amount);
+  const amountOk = Number.isInteger(amountValue) && amountValue >= SPONSOR_MIN_MONTHLY && amountValue <= SPONSOR_MAX_MONTHLY;
   const [brandColor, setBrandColor] = useState("");
   const [promoCode, setPromoCode] = useState("");
   const [promoDescription, setPromoDescription] = useState("");
@@ -247,11 +250,37 @@ export function SponsorApplicationForm({ months }: { months: MonthOption[] }) {
               );
             })}
           </div>
-          <p className="text-xs text-zinc-500">
-            ${SPONSOR_MONTHLY_PRICE} per month. Up to {SPONSOR_MAX_MONTHS_PER_APPLICATION} months per application
-            {picked.length > 0 && <> · {picked.length} picked, ${SPONSOR_MONTHLY_PRICE * picked.length} total</>}.
-          </p>
+          <p className="text-xs text-zinc-500">Up to {SPONSOR_MAX_MONTHS_PER_APPLICATION} months per application.</p>
         </div>
+        <Field
+          label="Prize pool per month"
+          required
+          hint={`At least $${SPONSOR_MIN_MONTHLY}. All of it goes into the prize pool of each month you sponsor.`}
+        >
+          <div className="flex flex-wrap items-center gap-3">
+            <div className="relative max-w-36">
+              <span className="pointer-events-none absolute inset-y-0 left-3 flex items-center text-sm text-zinc-500">$</span>
+              <input
+                type="number"
+                name="monthly_amount"
+                required
+                min={SPONSOR_MIN_MONTHLY}
+                max={SPONSOR_MAX_MONTHLY}
+                step={1}
+                inputMode="numeric"
+                value={amount}
+                onChange={(e) => setAmount(e.target.value)}
+                className={`${input} pl-7`}
+              />
+            </div>
+            {amountOk && picked.length > 0 && (
+              <span className="text-sm text-zinc-400">
+                {picked.length} {picked.length === 1 ? "month" : "months"} · <span className="text-white">${amountValue * picked.length}</span>{" "}
+                total
+              </span>
+            )}
+          </div>
+        </Field>
         <Field label="Tournament name" hint="Optional. Leave blank and we'll name it after your business.">
           <input name="tournament_name" maxLength={80} placeholder="e.g. Acme Cup" className={input} />
         </Field>
