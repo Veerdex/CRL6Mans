@@ -9,7 +9,7 @@ export function SponsorLogo({ src, alt, height }: { src: string; alt: string; he
       src={src}
       alt={alt}
       className="w-auto shrink-0 object-contain"
-      style={{ height, maxWidth: height * 4 }}
+      style={{ height, maxWidth: `min(${height * 4}px, 100%)` }}
     />
   );
 }

@@ -33,7 +33,7 @@ export default async function SponsorsPage() {
         {sponsors.length === 0 ? (
           <p className="text-center text-zinc-500">No sponsors yet — check back soon.</p>
         ) : (
-          <div className="grid gap-6 sm:grid-cols-2">
+          <div className="space-y-16">
             {sponsors.map((s) => (
               <SponsorCard key={s.id} sponsor={s} tracking={{ tournamentId: null }} />
             ))}

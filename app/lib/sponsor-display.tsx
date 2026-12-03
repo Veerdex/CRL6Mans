@@ -69,7 +69,7 @@ export function SponsorLinks({ sponsor, tracking }: { sponsor: PublicSponsor; tr
   const links = sponsor.links.filter((l) => l.label && l.url);
   if (links.length === 0) return null;
   return (
-    <div className="flex flex-wrap gap-3">
+    <div className="flex flex-wrap justify-center gap-3">
       {links.map((l, i) => (
         <Tracked key={i} tracking={tracking} sponsorId={sponsor.id} placement="card_link" linkLabel={l.label}>
         <a
@@ -88,12 +88,12 @@ export function SponsorLinks({ sponsor, tracking }: { sponsor: PublicSponsor; tr
 
 function SponsorHeader({ sponsor, clickable }: { sponsor: PublicSponsor; clickable?: boolean }) {
   return (
-    <div className="flex items-center gap-4">
+    <div className="flex items-center justify-center gap-4">
       {sponsor.logo_url && (
         <div
           className={`shrink-0${clickable ? " transition-transform duration-200 ease-out group-hover:scale-105" : ""}`}
         >
-          <SponsorLogo src={sponsor.logo_url} alt={sponsor.name} height={64} />
+          <SponsorLogo src={sponsor.logo_url} alt={sponsor.name} height={160} />
         </div>
       )}
       {!sponsor.logo_url && (
@@ -113,14 +113,14 @@ export function SponsorCard({ sponsor, tracking }: { sponsor: PublicSponsor; tra
   const promoText = formatPromoDescription(sponsor.promo_description, sponsor.promo_code);
 
   return (
-    <div className="space-y-4">
+    <div className="mx-auto max-w-2xl space-y-5 text-center">
       <Tracked tracking={tracking} sponsorId={sponsor.id} placement="card_header">
         {sponsor.click_url ? (
           <a
             href={sponsor.click_url}
             target="_blank"
             rel="noopener noreferrer"
-            className="group block w-fit"
+            className="group mx-auto block w-fit max-w-full"
           >
             <SponsorHeader sponsor={sponsor} clickable />
           </a>
@@ -138,8 +138,8 @@ export function SponsorCard({ sponsor, tracking }: { sponsor: PublicSponsor; tra
         <SponsorVideo url={sponsor.video_url} className="w-full aspect-video rounded-xl border-0" />
       )}
 
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex flex-wrap items-center gap-3">
+      <div className="flex flex-col items-center gap-4">
+        <div className="flex flex-wrap items-center justify-center gap-3">
           {sponsor.click_url && (
             <Tracked tracking={tracking} sponsorId={sponsor.id} placement="card_visit">
             <a
@@ -155,7 +155,7 @@ export function SponsorCard({ sponsor, tracking }: { sponsor: PublicSponsor; tra
           <SponsorLinks sponsor={sponsor} tracking={tracking} />
         </div>
         {sponsor.promo_code && (
-          <div className="flex items-center gap-2 flex-wrap">
+          <div className="flex flex-wrap items-center justify-center gap-2">
             {promoText && <span className="text-sm text-zinc-400">{promoText}</span>}
             <Tracked tracking={tracking} sponsorId={sponsor.id} placement="card_promo" clickKind="promo_copy">
               <PromoCopyButton code={sponsor.promo_code} />
