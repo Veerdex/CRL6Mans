@@ -12,6 +12,11 @@ export default function AboutPage() {
       <p className="mt-4 text-sm text-zinc-500 leading-relaxed">
         Not affiliated with or endorsed by Psyonix or the official Collegiate Rocket League.
       </p>
+      <p className="mt-4 text-sm text-zinc-500">
+        <a href="/terms" className="text-indigo-400 hover:text-indigo-300 underline">Terms of Service</a>
+        {" · "}
+        <a href="/privacy" className="text-indigo-400 hover:text-indigo-300 underline">Privacy Policy</a>
+      </p>
     </div>
   );
 }

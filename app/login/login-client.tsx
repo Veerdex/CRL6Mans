@@ -223,7 +223,9 @@ export function LoginClient({ error }: { error?: string }) {
         <LeagueStatsButton onClick={() => setStatsOpen(true)} />
 
         <p className="text-center text-xs text-zinc-500">
-          By logging in, you agree to our terms of service.
+          By logging in, you agree to our{" "}
+          <a href="/terms" className="underline hover:text-zinc-300">Terms of Service</a> and{" "}
+          <a href="/privacy" className="underline hover:text-zinc-300">Privacy Policy</a>.
         </p>
       </div>
 

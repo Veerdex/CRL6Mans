@@ -10,6 +10,7 @@ import { pushToAdmins } from "@/app/lib/push";
 import { logAnalyticsEvent } from "@/app/lib/analytics";
 import { sendDm, isGuildMember } from "@/app/lib/discord-api";
 import { APP_NAME } from "@/app/lib/constants";
+import { LEGAL } from "@/app/lib/legal";
 import { validateDocumentUpload } from "@/app/lib/uploads";
 import { deleteCollegeIdImage } from "@/app/lib/college-ids";
 
@@ -35,6 +36,10 @@ export async function registerPlayer(_prevState: unknown, formData: FormData) {
 
   if (!trackerUrl) {
     return { error: "All fields are required." };
+  }
+
+  if (formData.get("agree_terms") !== "on") {
+    return { error: `You must be ${LEGAL.minimumAge} or older and agree to the Terms of Service and Privacy Policy.` };
   }
 
   // Validate tracker URL format

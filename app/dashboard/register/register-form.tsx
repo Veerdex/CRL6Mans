@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { registerPlayer } from "./actions";
 import { SensitiveInfoModal } from "./sensitive-info-modal";
 import { checkUploadFile, DOCUMENT_TYPES, MAX_UPLOAD_LABEL } from "@/app/lib/upload-limits";
+import { LEGAL } from "@/app/lib/legal";
 
 export type ExistingPlayerData = {
   tracker_url: string;
@@ -141,6 +142,16 @@ export function RegisterForm({ isResubmit, existing }: Props) {
           <div className="w-11 h-6 bg-zinc-600 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-pure-white after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-indigo-600" />
         </label>
       </div>
+
+      <label className="flex items-start gap-3 text-sm text-zinc-300 cursor-pointer">
+        <input type="checkbox" name="agree_terms" required className="mt-0.5 h-4 w-4 shrink-0 accent-indigo-600" />
+        <span>
+          I am at least {LEGAL.minimumAge} years old and agree to the{" "}
+          <a href="/terms" target="_blank" rel="noopener noreferrer" className="text-indigo-400 hover:text-indigo-300 underline">Terms of Service</a>{" "}
+          and{" "}
+          <a href="/privacy" target="_blank" rel="noopener noreferrer" className="text-indigo-400 hover:text-indigo-300 underline">Privacy Policy</a>.
+        </span>
+      </label>
 
       {state?.error && (
         <p className="text-sm text-red-400">{state.error}</p>
