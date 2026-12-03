@@ -60,7 +60,7 @@ export function LegalDocument({
   return (
     <PublicDocFrame>
         {placeholders.length > 0 && (
-          <div className="mb-6 rounded-lg border border-amber-700/50 bg-amber-950/40 px-4 py-3 text-sm text-amber-300">
+          <div className="mb-6 rounded-lg border border-amber-700/50 bg-amber-950 px-4 py-3 text-sm text-amber-300">
             Draft — not yet in effect. Unfilled: {placeholders.join(", ")}.
           </div>
         )}

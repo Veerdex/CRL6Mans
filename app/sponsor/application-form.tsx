@@ -7,11 +7,11 @@ import { SPONSOR_MAX_MONTHS_PER_APPLICATION, SPONSOR_MONTHLY_PRICE } from "@/app
 type MonthOption = { key: string; label: string; booked: boolean };
 
 const input =
-  "w-full rounded-lg border border-zinc-700 bg-zinc-900 px-3 py-2 text-sm text-white placeholder:text-zinc-600 focus:border-indigo-500 focus:outline-none";
+  "w-full rounded-lg border border-zinc-700 bg-zinc-950 px-3 py-2 text-sm text-white placeholder:text-zinc-600 focus:border-indigo-500 focus:outline-none";
 
 function Section({ n, title, children }: { n: number; title: string; children: ReactNode }) {
   return (
-    <fieldset className="space-y-4 rounded-xl border border-zinc-800 bg-zinc-900/40 p-5">
+    <fieldset className="space-y-4 rounded-xl border border-zinc-800 bg-zinc-900 p-5">
       <legend className="px-1 text-sm font-semibold text-white">
         {n}. {title}
       </legend>
@@ -62,7 +62,7 @@ export function SponsorApplicationForm({ months }: { months: MonthOption[] }) {
 
   if (done) {
     return (
-      <div className="rounded-xl border border-emerald-800 bg-emerald-950/40 p-6 text-emerald-200">
+      <div className="rounded-xl border border-emerald-800 bg-emerald-950 p-6 text-emerald-200">
         <p className="font-semibold text-white">Application received. Thank you!</p>
         <p className="mt-2 text-sm">
           We&apos;ll review it and reply to the email you gave us. Nothing is booked or charged until we approve it and send
@@ -171,7 +171,7 @@ export function SponsorApplicationForm({ months }: { months: MonthOption[] }) {
               aria-label="Pick a brand color"
               value={brandColor || "#888888"}
               onChange={(e) => setBrandColor(e.target.value)}
-              className="h-9 w-12 shrink-0 cursor-pointer rounded border border-zinc-700 bg-zinc-900"
+              className="h-9 w-12 shrink-0 cursor-pointer rounded border border-zinc-700 bg-zinc-950"
             />
             <input
               id="brand_color"
@@ -208,7 +208,7 @@ export function SponsorApplicationForm({ months }: { months: MonthOption[] }) {
                     m.booked
                       ? "cursor-not-allowed border-zinc-800 text-zinc-600"
                       : on
-                        ? "cursor-pointer border-indigo-500 bg-indigo-500/10 text-white"
+                        ? "cursor-pointer border-indigo-500 bg-indigo-950 text-white"
                         : "cursor-pointer border-zinc-700 text-zinc-300 hover:border-zinc-500"
                   }`}
                 >

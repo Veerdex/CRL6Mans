@@ -14,7 +14,7 @@ const fmt = (n: number) => n.toLocaleString("en-US");
 
 function Stat({ value, label }: { value: string; label: string }) {
   return (
-    <div className="rounded-xl border border-zinc-800 bg-zinc-900/60 px-4 py-3">
+    <div className="rounded-xl border border-zinc-800 bg-zinc-900 px-4 py-3">
       <p className="text-2xl font-bold text-white">{value}</p>
       <p className="text-xs text-zinc-500">{label}</p>
     </div>
