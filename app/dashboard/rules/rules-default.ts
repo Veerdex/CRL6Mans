@@ -6,7 +6,7 @@ export const DEFAULT_RULES_MARKDOWN = `# Section 1 — Basic Information
 | **Gamemode** | {{GAMEMODE}} |
 | **Allowed Maps** | Any standard map |
 
-Match count, best-of length, and the season schedule vary by tournament — see that tournament's Format tab. Every time on the site is shown in your own local timezone.
+Match count, best-of length, and the schedule vary by event — see that event's page for its format and schedule. Every time on the site is shown in your own local timezone.
 
 ---
 
