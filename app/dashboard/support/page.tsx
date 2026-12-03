@@ -13,132 +13,15 @@ import {
   type NameStyleRow,
 } from "@/app/lib/patreon-entitlements";
 import { PATREON_BENEFITS } from "@/app/lib/patreon-benefits";
-import { nameStyle } from "@/app/lib/name-glint";
-import { TierGlow, type FieldSpec, type GlowSpec } from "./tier-glow";
 import { BenefitsPreview, type PreviewTier } from "./benefits-preview";
 import { AVATAR_BORDER_BENEFIT, getAvatarBorder } from "@/app/lib/avatar-borders";
-import { PlayerAvatar } from "@/app/dashboard/player-avatar";
+import { PatronCredits, type TierSection } from "./patron-credits";
 
 const REASONS = [
   "Tournament prize pools that make competing worth it",
   "Server hosting, bot infrastructure, and site costs",
   "Equipment and tools that keep matches running smoothly",
 ];
-
-// Tier 1 is the most expensive tier, so it reads largest and roomiest and drops
-// to two columns to give the scaled-up names room to breathe. Three columns is
-// the ceiling everywhere else because the page is only max-w-2xl wide. Ranks
-// past the third reuse the smallest treatment rather than shrinking forever.
-//
-// Each panel's fill is its border color at low alpha, so the two always agree —
-// but only on a dark page. The fills are theme tokens (--patron-tier-N-fill in
-// globals.css) because a tint that lifts a panel off near-black washes out
-// entirely on the light and CRL6Mans pages, and tier 3's white one vanishes.
-// Motion is the other axis of hierarchy: Tier 1 glows hardest and its field of
-// light burns brightest, Tier 2 gets both dialled down, Tier 3 neither. Both
-// the border glow and the field drifting across the panel are driven by Perlin
-// noise rather than keyframes, so they wander instead of repeating on a period
-// (see tier-glow.tsx). Each tier gets its own seed so the panels never breathe
-// in lockstep.
-const TIER_LAYOUT = [
-  {
-    scale: 1.2,
-    columns: "grid-cols-1 sm:grid-cols-2",
-    gap: "gap-x-3 gap-y-3",
-    titleRem: 2,
-    chipEm: 3.45,
-    avatars: true,
-    border: "#3736ac",
-    fill: "var(--patron-tier-1-fill)",
-    chipBorderPx: 1.5,
-    // Tailwind only emits utilities it can see spelled out, so the hover
-    // classes are literals here rather than assembled from a distance.
-    hoverRise: "transition-transform duration-200 ease-out hover:-translate-y-1.5",
-    glow: {
-      rgb: [96, 94, 240],
-      borderRgb: [55, 54, 172],
-      minBlur: 8,
-      maxBlur: 40,
-      minAlpha: 0.25,
-      maxAlpha: 0.95,
-      white: 0.8,
-      borderPulse: false,
-      speed: 0.22,
-      seed: 0,
-    } as GlowSpec,
-    field: {
-      // The lit blue from the glow, not the border blue: #3736ac is dark enough
-      // that a field built on it reads as haze rather than light.
-      rgb: [96, 94, 240],
-      scale: 2.6,
-      speed: 0.09,
-      maxAlpha: 0.6,
-      white: 1,
-      seed: 0,
-    } as FieldSpec,
-  },
-  {
-    scale: 1.1,
-    columns: "grid-cols-2 sm:grid-cols-3",
-    gap: "gap-x-2 gap-y-1.5",
-    titleRem: 1.75,
-    chipEm: 2.76,
-    avatars: false,
-    border: "#a855f7",
-    fill: "var(--patron-tier-2-fill)",
-    chipBorderPx: 0.75,
-    hoverRise: "transition-transform duration-200 ease-out hover:-translate-y-1",
-    glow: {
-      rgb: [168, 85, 247],
-      borderRgb: [168, 85, 247],
-      minBlur: 4,
-      maxBlur: 18,
-      minAlpha: 0.15,
-      maxAlpha: 0.5,
-      white: 0.45,
-      borderPulse: true,
-      speed: 0.17,
-      seed: 137.4,
-    } as GlowSpec,
-    field: {
-      rgb: [186, 120, 250],
-      scale: 3.1,
-      speed: 0.07,
-      maxAlpha: 0.28,
-      white: 1,
-      seed: 41.3,
-    } as FieldSpec,
-  },
-  {
-    scale: 1,
-    columns: "grid-cols-2 sm:grid-cols-3",
-    gap: "gap-x-2 gap-y-1.5",
-    titleRem: 1.5,
-    chipEm: 2.3,
-    avatars: false,
-    border: "#ffffff",
-    fill: "var(--patron-tier-3-fill)",
-    chipBorderPx: 0.75,
-    hoverRise: null as string | null,
-    glow: null,
-    field: null,
-  },
-];
-
-// Chip padding, height, and avatar are all in em so one font-size per section
-// scales the whole chip.
-const BASE_FONT_REM = 0.875;
-
-type Patron = {
-  name: string;
-  discordId: string;
-  avatar: string | null;
-  color: string | null;
-  outline: boolean;
-  glint: string[] | null;
-  border: string | null;
-};
-type TierSection = { tier: string; rank: number; patrons: Patron[] };
 
 // What a prospective patron would get, resolved from the tier data the page has
 // already fetched - no extra queries. Keyed by title so duplicate rows in
@@ -330,79 +213,9 @@ export default async function SupportPage() {
         </div>
 
         {sections.length > 0 && (
-          <div className="space-y-8">
+          <div className="space-y-4">
             <p className="text-xs font-semibold text-zinc-500 uppercase tracking-wider">Our Patrons</p>
-
-            {sections.map(({ tier, rank, patrons }) => {
-              const layout = TIER_LAYOUT[Math.min(rank, TIER_LAYOUT.length) - 1];
-              return (
-                <TierGlow
-                  key={tier}
-                  glow={layout.glow}
-                  field={layout.field}
-                  className="relative overflow-hidden rounded-2xl border p-5 sm:p-6"
-                  style={{ backgroundColor: layout.fill, borderColor: layout.border }}
-                >
-                  <div className={`relative ${rank === 1 ? "space-y-4" : "space-y-3"}`}>
-                    <h2 className="flex items-baseline justify-center" style={{ fontSize: `${layout.titleRem}rem` }}>
-                      {/* The rank is mirrored invisibly on the left so the tier
-                          name lands dead center, rather than the name and rank
-                          together being centered as one line. Kept in flow
-                          instead of absolutely positioned because the panel
-                          clips overflow. */}
-                      <span aria-hidden className="invisible font-normal text-[0.5em] text-zinc-400 whitespace-nowrap pr-[0.7em]">
-                        (Tier {rank})
-                      </span>
-                      <span className="font-semibold text-zinc-100">{tier}</span>
-                      <span className="font-normal text-[0.5em] text-zinc-400 whitespace-nowrap pl-[0.7em]">(Tier {rank})</span>
-                    </h2>
-                    {patrons.length === 0 ? (
-                      <div
-                        className="flex items-center justify-center text-center text-zinc-400 italic"
-                        style={{
-                          fontSize: `${(layout.scale * BASE_FONT_REM).toFixed(4)}rem`,
-                          minHeight: `${layout.chipEm}em`,
-                        }}
-                      >
-                        Nobody in this tier yet
-                      </div>
-                    ) : (
-                      <div
-                        className={`grid ${layout.columns} ${layout.gap}`}
-                        style={{ fontSize: `${(layout.scale * BASE_FONT_REM).toFixed(4)}rem` }}
-                      >
-                        {patrons.map(({ name, discordId, avatar, color, outline, glint, border }) => (
-                          <span
-                            key={discordId}
-                            className={`flex items-center justify-center gap-[0.5em] text-center break-words min-w-0 px-[0.85em] py-[0.4em] border border-white rounded-lg text-zinc-200 cursor-default select-none ${layout.hoverRise ?? ""}`}
-                            style={{
-                              backgroundColor: "rgba(0, 0, 0, 0.55)",
-                              borderWidth: `${layout.chipBorderPx}px`,
-                              minHeight: `${layout.chipEm}em`,
-                            }}
-                          >
-                            {layout.avatars && avatar && (
-                              <PlayerAvatar
-                                discordId={discordId}
-                                avatar={avatar}
-                                border={border}
-                                style={{ width: "1.7em", height: "1.7em" }}
-                              />
-                            )}
-                            <span
-                              className={`min-w-0 break-words ${nameStyle(color, outline, glint).className}`}
-                              style={nameStyle(color, outline, glint).style}
-                            >
-                              {name}
-                            </span>
-                          </span>
-                        ))}
-                      </div>
-                    )}
-                  </div>
-                </TierGlow>
-              );
-            })}
+            <PatronCredits sections={sections} />
           </div>
         )}
       </div>
