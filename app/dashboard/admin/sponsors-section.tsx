@@ -3,6 +3,7 @@
 import { useState, useTransition } from "react";
 import { upload } from "@vercel/blob/client";
 import type { Sponsor, SponsorLink, TabPlacement, TabSponsors } from "./sponsor-actions";
+import { monthLabel } from "@/app/lib/sponsor-months";
 import type { Design } from "./design-actions";
 import {
   createSponsor,
@@ -175,6 +176,50 @@ function SponsorPreview({
           Code: <span className="text-white">{promoCode}</span>
         </p>
       )}
+    </div>
+  );
+}
+
+function SponsorApplicationInfo({ sponsor }: { sponsor: Sponsor }) {
+  const app = sponsor.application;
+  return (
+    <div className="space-y-1 rounded-lg border border-zinc-800 bg-zinc-900 px-3 py-2 text-xs text-zinc-400">
+      {app && (
+        <p>
+          <span className="text-zinc-500">Contact: </span>
+          <span className="text-zinc-200">{app.contact_name}</span> ·{" "}
+          <a href={`mailto:${app.contact_email}`} className="text-indigo-400 hover:text-indigo-300">
+            {app.contact_email}
+          </a>
+          {app.contact_discord && <> · Discord {app.contact_discord}</>}
+        </p>
+      )}
+      {sponsor.bookings.length > 0 && (
+        <p>
+          <span className="text-zinc-500">Booked: </span>
+          {sponsor.bookings.map((b, i) => (
+            <span key={b.month}>
+              {i > 0 && ", "}
+              <span className="text-zinc-200">{monthLabel(b.month)}</span>{" "}
+              <span className={b.paid ? "text-emerald-400" : "text-amber-400"}>({b.paid ? "paid" : "unpaid"})</span>
+            </span>
+          ))}
+        </p>
+      )}
+      {app?.tournament_name && (
+        <p>
+          <span className="text-zinc-500">Asked for tournament name: </span>
+          <span className="text-zinc-200">{app.tournament_name}</span>
+        </p>
+      )}
+      {app?.brand_color && (
+        <p>
+          <span className="text-zinc-500">Brand color: </span>
+          <span className="mr-1 inline-block h-2.5 w-2.5 rounded-sm align-middle" style={{ background: app.brand_color }} />
+          <span className="font-mono text-zinc-200">{app.brand_color}</span>
+        </p>
+      )}
+      {app?.reviewed_at && <p className="text-zinc-500">Approved from an application on {new Date(app.reviewed_at).toLocaleDateString()}</p>}
     </div>
   );
 }
@@ -428,6 +473,8 @@ function SponsorCard({ sponsor, themes }: { sponsor: Sponsor; themes: Theme[] })
       </div>
 
       {error && <p className="text-xs text-red-400">{error}</p>}
+
+      {(sponsor.application || sponsor.bookings.length > 0) && <SponsorApplicationInfo sponsor={sponsor} />}
 
       <div className="flex flex-wrap items-center gap-2">
         <input

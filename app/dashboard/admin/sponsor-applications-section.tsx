@@ -85,6 +85,13 @@ export async function SponsorApplicationsSection() {
                       {a.reviewed_at && <> · {new Date(a.reviewed_at).toLocaleDateString()}</>}
                     </span>
                   </div>
+                  <p className="mt-1 text-zinc-400">
+                    {a.contact_name} ·{" "}
+                    <a href={`mailto:${a.contact_email}`} className="text-indigo-400 hover:text-indigo-300">
+                      {a.contact_email}
+                    </a>
+                    {a.contact_discord && <> · Discord {a.contact_discord}</>}
+                  </p>
                   {a.reject_reason && <p className="mt-1 text-zinc-400">Reason: {a.reject_reason}</p>}
                 </li>
               ))}

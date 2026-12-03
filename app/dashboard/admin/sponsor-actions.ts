@@ -52,6 +52,19 @@ export type Sponsor = {
   overview: string | null;
   promo_description: string | null;
   members: SponsorMember[];
+  /** Set when the sponsor was created by approving an application from the public form. */
+  application: SponsorApplicationContact | null;
+  bookings: { month: string; paid: boolean }[];
+};
+
+export type SponsorApplicationContact = {
+  contact_name: string;
+  contact_email: string;
+  contact_discord: string | null;
+  website: string | null;
+  tournament_name: string | null;
+  brand_color: string | null;
+  reviewed_at: string | null;
 };
 
 export async function getSponsorsWithMembers(): Promise<Sponsor[]> {
@@ -69,6 +82,16 @@ export async function getSponsorsWithMembers(): Promise<Sponsor[]> {
     .select("id, sponsor_id, account_id, joined_at")
     .in("sponsor_id", sponsors.map((s) => s.id));
 
+  const sponsorIds = sponsors.map((s) => s.id);
+  const [{ data: applications }, { data: bookings }] = await Promise.all([
+    supabaseAdmin
+      .from("sponsor_applications")
+      .select("sponsor_id, contact_name, contact_email, contact_discord, website, tournament_name, brand_color, reviewed_at")
+      .in("sponsor_id", sponsorIds),
+    supabaseAdmin.from("sponsor_bookings").select("sponsor_id, month, paid").in("sponsor_id", sponsorIds).order("month"),
+  ]);
+  const applicationBySponsor = new Map((applications ?? []).map(({ sponsor_id, ...a }) => [sponsor_id as string, a]));
+
   const accountIds = (members ?? []).map((m) => m.account_id);
   const { data: accounts } = accountIds.length
     ? await supabaseAdmin
@@ -80,6 +103,8 @@ export async function getSponsorsWithMembers(): Promise<Sponsor[]> {
 
   return sponsors.map((s) => ({
     ...s,
+    application: applicationBySponsor.get(s.id) ?? null,
+    bookings: (bookings ?? []).filter((b) => b.sponsor_id === s.id).map((b) => ({ month: b.month, paid: b.paid })),
     members: (members ?? [])
       .filter((m) => m.sponsor_id === s.id)
       .map((m) => {
