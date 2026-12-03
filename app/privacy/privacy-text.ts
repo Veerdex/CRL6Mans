@@ -1,11 +1,11 @@
 import { LEGAL } from "@/app/lib/legal";
 
-const { operator, contactEmail, minimumAge } = LEGAL;
+const { league, operator, contactEmail, minimumAge } = LEGAL;
 
 export const PRIVACY_MARKDOWN = `
-This Privacy Policy explains what information ${operator} ("we", "us") collects through its website and Discord bot (the "Service"), how we use it, who can see it, and the choices you have. It is part of our [Terms of Service](/terms).
+This Privacy Policy explains what information ${league}, operated by ${operator} ("we", "us"), collects through its website and Discord bot (the "Service"), how we use it, who can see it, and the choices you have. It is part of our [Terms of Service](/terms).
 
-**The short version:** we collect what we need to run a league — your Discord identity, your Rocket League profile and ranks, your match results and stats, and proof that you are a college student. We do not collect your email address. We delete your enrollment proof once your registration has been reviewed. We do not sell your information or use it for advertising.
+**The short version:** we collect what we need to run a league — your Discord identity, your Rocket League profile and ranks, your match results and stats, and proof of your school. Logging in does not give us your email address. We delete your enrollment proof once your registration has been reviewed. We do not sell your information or use it for advertising.
 
 ## 1. Information we collect
 
@@ -14,7 +14,7 @@ We ask Discord only for the **identify** permission, which gives us your Discord
 
 ### When you register
 - your Rocket League tracker profile link;
-- **proof of college enrollment** — a photo or document you upload. Please cover anything we don't need, such as ID numbers, date of birth or address;
+- **proof of college attendance** — a photo or document you upload. Please cover anything we don't need, such as ID numbers, date of birth or address;
 - whether you are willing to substitute.
 
 ### When you take part
@@ -42,7 +42,7 @@ A browser push subscription: an endpoint address and encryption keys issued by y
 ## 2. How we use it
 
 - to log you in and keep you logged in;
-- to verify that you are eligible — a real, enrolled college student who is ${minimumAge} or older — and that you have one account;
+- to verify that you are eligible — ${minimumAge} or older and attending or having attended an eligible school — and that you have one account;
 - to run drafts, teams, schedules and matches, and to calculate ratings, standings and stats;
 - to verify match results and detect cheating, smurfing and alternate accounts;
 - to post announcements, results and match channels in Discord, and to send you Discord messages and push notifications about your matches and the league;
@@ -56,7 +56,7 @@ A browser push subscription: an endpoint address and encryption keys issued by y
 | Who | What they can see |
 |---|---|
 | **Anyone, without logging in** | Only league-wide totals on the login page, such as numbers of players and events. Team logos are stored at public web addresses. |
-| **Members of our Discord server** | What the bot posts: names, team rosters, draft picks, match results, clips and announcements. |
+| **Members of our Discord server** | What the bot posts: names, team rosters, draft picks, match results, clips and announcements. Any member can also use the bot's \`/profile\`, \`/stats\` and \`/coins\` commands to look up a player's profile, stats, ratings and Coin balance. |
 | **Anyone logged in to the site** — players, sponsor guests and staff | Your display name, username and avatar; your team; your tracker link and ranks; your ratings, results, stats and awards; clips you submit; your Coin balance on the leaderboard; and your Patreon support, if you made it public. |
 | **League staff** | All of the above, plus your registration and enrollment proof while it is under review, linked platform accounts and verification replays, submitted replay files, and moderation records. |
 
@@ -97,7 +97,7 @@ We do not use advertising or cross-site tracking cookies. Third-party embeds may
 ## 7. Your choices and rights
 
 - You can change your display name, theme and notification settings in Settings, disconnect Patreon, and turn push notifications off in your browser.
-- You can ask us to **access, correct or delete** your personal information by emailing **${contactEmail}** from — or while able to prove control of — your Discord account. We will respond within 30 days. When we delete an account, results and stats that other players' records depend on may be kept with your name removed.
+- You can ask us to **access, correct or delete** your personal information by emailing **${contactEmail}**. We will ask you to confirm the request through your Discord account, for example by messaging league staff, so that nobody else can make it for you. We will respond within 30 days. When we delete an account, results and stats that other players' records depend on may be kept with your name removed.
 - Depending on where you live, you may have more rights under your local law. We will honour requests made under those laws.
 
 ## 8. Security

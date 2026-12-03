@@ -1,22 +1,22 @@
 import { LEGAL } from "@/app/lib/legal";
 
-const { operator, contactEmail, governingState, minimumAge } = LEGAL;
+const { league, operator, contactEmail, governingState, minimumAge } = LEGAL;
 
 export const TERMS_MARKDOWN = `
-These Terms of Service ("Terms") govern your use of the ${operator} website, its Discord bot, and the leagues, tournaments and other features run through them (together, the "Service"). The Service is operated by ${operator} ("we", "us"). By logging in or otherwise using the Service you agree to these Terms and to our [Privacy Policy](/privacy). If you do not agree, do not use the Service.
+These Terms of Service ("Terms") govern your use of the ${league} website, its Discord bot, and the leagues, tournaments and other features run through them (together, the "Service"). The Service is operated by ${operator} ("we", "us"). By logging in or otherwise using the Service you agree to these Terms and to our [Privacy Policy](/privacy). If you do not agree, do not use the Service.
 
 ## 1. What the Service is — and is not
 
-${operator} runs drafted Rocket League seasons and tournaments for college players. It is a community-run league.
+${league} runs drafted Rocket League seasons and tournaments for college players. It is a community-run league.
 
-**${operator} is not affiliated with, endorsed by, or sponsored by** Psyonix, Epic Games, the official Collegiate Rocket League, Discord, or any college or university. Rocket League and related marks are trademarks of their respective owners and are used only to describe the game we play.
+**${league} is not affiliated with, endorsed by, or sponsored by** Psyonix, Epic Games, the official Collegiate Rocket League, Discord, or any college or university. Rocket League and related marks are trademarks of their respective owners and are used only to describe the game we play.
 
 ## 2. Eligibility
 
 To register as a player you must:
 
 - be at least **${minimumAge} years old**;
-- be currently enrolled at a college or university and able to show proof of enrollment;
+- attend, or have attended, an eligible college or university as defined in the league [Rules](/dashboard/rules) (currently, a school located west of the Mississippi River), and be able to show proof;
 - have a Discord account in good standing and be a member of our Discord server;
 - hold only **one** account — no alternate accounts, and no sharing an account with anyone else.
 
@@ -31,7 +31,7 @@ You log in with Discord. You are responsible for activity on your account and fo
 You agree to follow the league [Rules](/dashboard/rules), which form part of these Terms, and not to:
 
 - cheat, use exploits or third-party tools that give an unfair advantage, or let anyone else play on your account;
-- misrepresent your skill (for example, smurfing or understating your ranks), your identity or your enrollment;
+- misrepresent your skill (for example, smurfing or understating your ranks), your identity or your school;
 - fix, throw or otherwise manipulate a match, a series or a result, or submit false or altered replays or scores;
 - harass, threaten, impersonate or discriminate against anyone, or post someone else's personal information;
 - post content that is unlawful, hateful, sexually explicit, or infringes someone else's rights;

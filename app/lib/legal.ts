@@ -4,7 +4,10 @@ import { APP_NAME } from "@/app/lib/constants";
 // here, so each placeholder is filled in exactly once. A value still in
 // [BRACKETS] makes both pages render a "draft" banner.
 export const LEGAL = {
-  operator: APP_NAME,
+  league: APP_NAME,
+  // The person or entity legally responsible for the Service — not the league's
+  // name, which is a brand rather than someone a player or sponsor can deal with.
+  operator: "[OPERATOR LEGAL NAME]",
   contactEmail: "[CONTACT EMAIL]",
   governingState: "[STATE]",
   minimumAge: 18,
