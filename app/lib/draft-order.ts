@@ -11,6 +11,17 @@ export function getTeamNumberForPick(pickIndex: number, numTeams: number): numbe
   return roundIndex % 2 === 0 ? numTeams - pickInRound : pickInRound + 1;
 }
 
+// A snake needs a second round to reverse against. 2v2 has one pick round, so
+// its draft is just a draft and every surface names it that way.
+export function isSnakeDraft(teamSize: number): boolean {
+  return totalDraftPicks(1, teamSize) > 1;
+}
+
+/** Lowercase, for mid-sentence use; capitalize at the call site for a label. */
+export function draftKind(teamSize: number): "snake draft" | "draft" {
+  return isSnakeDraft(teamSize) ? "snake draft" : "draft";
+}
+
 // Every captain is seated before pick 0, so a team only has team_size - 1 slots
 // left to fill. 1v1 lands on 0, which is why it has no draft at all.
 export function totalDraftPicks(numTeams: number, teamSize: number): number {

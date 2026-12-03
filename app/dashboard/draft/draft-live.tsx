@@ -4,6 +4,7 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import { triggerAutoPick } from "@/app/dashboard/draft-actions";
 import { PlayerName } from "@/app/dashboard/player-name";
+import { draftLabel } from "@/app/lib/draft-embeds";
 
 type Team = { id: string; name: string; rosterSize: number; isOnClock: boolean };
 type Player = { id: string; discord_id: string | null; username: string; display_name?: string | null; rv: number };
@@ -129,7 +130,7 @@ export function DraftLive({
         </div>
         <div className="flex items-center gap-2 px-3 py-1.5 rounded-full border text-xs font-semibold bg-blue-900/30 border-blue-700/50 text-blue-300">
           <span className="w-1.5 h-1.5 rounded-full bg-blue-400 animate-pulse" />
-          {teamSize > 2 ? "Snake Draft" : `${teamSize}v${teamSize} Draft`}
+          {draftLabel(teamSize)}
         </div>
       </div>
 

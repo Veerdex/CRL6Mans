@@ -7,7 +7,7 @@
 
 import type { DiscordEmbed } from "./discord-api";
 import type { ChannelPost } from "./match-embeds";
-import { getTeamNumberForPick } from "./draft-order";
+import { getTeamNumberForPick, isSnakeDraft } from "./draft-order";
 
 const BRAND_ORANGE = 0xe88a24;
 const BRAND_BLUE = 0x3736ac;
@@ -40,7 +40,7 @@ function lineFields(lines: string[], name: string): Array<{ name: string; value:
 
 /** "Snake Draft" only once there are two rounds to snake between. */
 export function draftLabel(teamSize: number): string {
-  return teamSize - 1 > 1 ? "Snake Draft" : `${teamSize}v${teamSize} Draft`;
+  return isSnakeDraft(teamSize) ? "Snake Draft" : `${teamSize}v${teamSize} Draft`;
 }
 
 /** A round that runs straight up or down by one reads as "32 → 1". */

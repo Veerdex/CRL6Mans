@@ -16,6 +16,7 @@ import { SponsorTrack } from "@/app/lib/sponsor-track";
 import { TournamentTrack, trackTournamentClick } from "@/app/lib/tournament-track";
 import type { PublicSponsor } from "@/app/lib/sponsors-public";
 import { formatPromoDescription } from "@/app/lib/sponsor-promo";
+import { draftKind } from "@/app/lib/draft-order";
 
 export function TournamentJoinCard({
   id,
@@ -155,7 +156,7 @@ export function TournamentJoinCard({
           </SponsorTrack>
         )}
         <span className="text-lg text-zinc-400">
-          {count} in the pool · {teamAssignment === "auto_balance" ? "auto-balanced" : "snake draft"}
+          {count} in the pool · {teamAssignment === "auto_balance" ? "auto-balanced" : draftKind(teamSize)}
         </span>
         {countdown && <CountdownLabel label={countdown.label} iso={countdown.iso} />}
         {(minMmr2v2 || minMmr3v3) && (

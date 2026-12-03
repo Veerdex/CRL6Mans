@@ -52,6 +52,7 @@ function bestOfBlocksForPreset(preset: string): BestOfBlock[] {
   return slotsForPreset(preset).flatMap(bestOfBlocks);
 }
 import { LocalTime } from "@/app/dashboard/local-time";
+import { draftKind, isSnakeDraft } from "@/app/lib/draft-order";
 
 // ── Preset list ─────────────────────────────────────────────────────────────
 
@@ -701,7 +702,9 @@ export function TournamentManager({
                 value={form.teamAssignment}
                 onChange={(e) => setForm({ ...form, teamAssignment: e.target.value as TeamAssignment })}
               >
-                {form.teamSize !== "1" && <option value="snake_draft">Snake draft (captains pick)</option>}
+                {form.teamSize !== "1" && (
+                  <option value="snake_draft">{isSnakeDraft(Number(form.teamSize)) ? "Snake draft" : "Draft"} (captains pick)</option>
+                )}
                 <option value="auto_balance">Auto-balance by MMR</option>
               </select>
             </div>
@@ -1099,7 +1102,7 @@ export function TournamentManager({
           <span className="text-zinc-600">·</span>
           <span className="text-zinc-300">
             {teams || "—"} teams of {form.teamSize}, {form.joinMode === "players"
-              ? form.teamAssignment === "auto_balance" ? "auto-balanced" : "snake draft"
+              ? form.teamAssignment === "auto_balance" ? "auto-balanced" : draftKind(Number(form.teamSize))
               : "pre-formed teams"}
           </span>
           {previewCount !== teams && (
@@ -1183,7 +1186,7 @@ export function TournamentManager({
                     ? "Team sign-ups"
                     : t.team_assignment === "auto_balance"
                     ? "Player sign-ups · auto-balance"
-                    : "Player sign-ups · snake draft"}
+                    : `Player sign-ups · ${draftKind(t.team_size ?? 3)}`}
                   {` · ${t.team_size ?? 3}v${t.team_size ?? 3}`}
                   {t.min_teams > 0 && ` · min ${t.min_teams} teams`}
                   {t.team_limit ? ` · max ${t.team_limit} teams` : ""}

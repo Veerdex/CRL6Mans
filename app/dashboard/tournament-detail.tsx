@@ -23,6 +23,7 @@ import { buildTimeline, buildStageStarts } from "@/app/lib/tournament-timeline";
 import { stageEmblem } from "@/app/lib/format-emblems";
 import { displayRatingFromRow, initialTeamRating } from "@/app/lib/rating";
 import { normalizeTeamSize, teamSizeLabel } from "@/app/lib/team-size";
+import { draftKind, isSnakeDraft } from "@/app/lib/draft-order";
 import { isDirectorVerified, isModerator } from "@/app/lib/players";
 import { TeamRatingList, type TeamRatingRow } from "./team-rating-list";
 import { PlayerName } from "./player-name";
@@ -345,7 +346,7 @@ export async function TournamentDetailView({
             <div className="bg-zinc-900 border border-zinc-800 rounded-lg p-3">
               <p className="text-[12.5px] uppercase tracking-wide text-zinc-500">Team Assignment</p>
               <p className="text-white mt-0.5">
-                {t.join_mode === "teams" ? "Pre-formed teams" : t.team_assignment === "auto_balance" ? "Auto-balanced" : "Snake draft"}
+                {t.join_mode === "teams" ? "Pre-formed teams" : t.team_assignment === "auto_balance" ? "Auto-balanced" : isSnakeDraft(normalizeTeamSize(t.team_size)) ? "Snake draft" : "Draft"}
                 <span className="text-zinc-400"> · {teamSizeLabel(normalizeTeamSize(t.team_size))}</span>
               </p>
             </div>
@@ -608,7 +609,7 @@ async function PlayersRegistration({
     <div className="bg-zinc-900 border border-zinc-800 rounded-lg p-4">
       <p className="text-[17.5px] text-white">{entryIds.length} in the pool</p>
       <p className="text-[15px] text-zinc-500 mt-1">
-        {teamAssignment === "auto_balance" ? "Teams are auto-balanced from the pool." : "Teams are formed via a live snake draft."}
+        {teamAssignment === "auto_balance" ? "Teams are auto-balanced from the pool." : `Teams are formed via a live ${draftKind(teamSize)}.`}
       </p>
     </div>
   );
