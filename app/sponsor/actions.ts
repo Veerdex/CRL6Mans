@@ -3,6 +3,7 @@
 import { put } from "@vercel/blob";
 import { supabaseAdmin } from "@/app/lib/supabase";
 import { deleteBlobs } from "@/app/lib/blob-cleanup";
+import { pushToAdmins } from "@/app/lib/push";
 import { bookableMonths, isMonthKey, SPONSOR_MAX_MONTHS_PER_APPLICATION } from "@/app/lib/sponsor-months";
 
 export type ApplyResult = { ok: true } | { ok: false; message: string };
@@ -143,5 +144,17 @@ export async function submitSponsorApplication(form: FormData): Promise<ApplyRes
     await deleteBlobs([logoUrl, bannerUrl]);
     return { ok: false, message: "Your application couldn't be saved. Please try again." };
   }
+  // The business name is the applicant's own text, and this form is public; push
+  // bodies render as plain text, so length is the only thing to bound.
+  const monthCount = months.length === 1 ? "1 month" : `${months.length} months`;
+  await pushToAdmins(
+    {
+      title: "New Sponsor Application",
+      body: `${businessName.slice(0, 60)} applied to sponsor ${monthCount}.`,
+      url: "/dashboard/admin",
+      tag: "sponsor-application",
+    },
+    "sponsor_applications"
+  ).catch(() => {});
   return { ok: true };
 }

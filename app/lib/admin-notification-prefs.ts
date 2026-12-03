@@ -13,6 +13,7 @@ export const ADMIN_NOTIFICATION_CATEGORIES = [
   "profile_changes",
   "schedule_approvals",
   "test_tournaments",
+  "sponsor_applications",
 ] as const;
 
 // Deliberately not the old "match_reporting" key, which match_disputes replaces.
