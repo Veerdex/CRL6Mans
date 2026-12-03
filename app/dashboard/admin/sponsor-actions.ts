@@ -9,6 +9,7 @@ import { isDirectorVerified } from "@/app/lib/players";
 import { supabaseAdmin } from "@/app/lib/supabase";
 import { sponsorsOffSchedule } from "@/app/lib/sponsors-public";
 import { deleteBlobs, deleteDroppedBlobs } from "@/app/lib/blob-cleanup";
+import { readSponsorChanges } from "@/app/lib/sponsor-change-request";
 import type { ContentCrop, CropKind, MediaCrop } from "@/app/lib/media-crop";
 import { NAV_TAB_OPTIONS, type NavTabOverrides, type NavTabVisibility } from "@/app/lib/nav-tabs";
 
@@ -337,6 +338,13 @@ export async function deleteSponsor(
     .eq("sponsor_id", sponsorId)
     .eq("paid", false);
 
+  // The cascade takes a waiting change request with it, but not the images it uploaded.
+  const { data: waitingChange } = await supabaseAdmin
+    .from("sponsor_change_requests")
+    .select("changes")
+    .eq("sponsor_id", sponsorId)
+    .eq("status", "pending");
+
   const { error } = await supabaseAdmin.from("sponsors").delete().eq("id", sponsorId);
   if (error) return { error: error.message };
 
@@ -350,6 +358,10 @@ export async function deleteSponsor(
   }
 
   if (media) await deleteBlobs(Object.values(media));
+  for (const r of waitingChange ?? []) {
+    const c = readSponsorChanges(r.changes);
+    await deleteBlobs([c.logo_url, c.banner_url]);
+  }
 
   revalidatePath("/dashboard/admin");
   revalidatePath("/dashboard/sponsors");

@@ -19,6 +19,7 @@ import { AdminSubSection } from "./admin-sub-section";
 import { SponsorEngagementSection } from "./sponsor-engagement-section";
 import { TournamentEngagementSection } from "./tournament-engagement-section";
 import { SponsorApplicationsSection } from "./sponsor-applications-section";
+import { SponsorChangeRequestsSection } from "./sponsor-change-requests-section";
 import { ACCESS_RANK } from "./access-levels";
 import { AdminTabsProvider, AdminSidebar, AdminSection, type SidebarSection } from "./admin-tabs";
 import { RegistrationCard } from "./registration-card";
@@ -1197,6 +1198,7 @@ export default async function AdminPage() {
       subTabs: [
         { id: "sponsors-list", label: "Sponsors", level: "director" },
         { id: "applications", label: "Applications", level: "director" },
+        { id: "change-requests", label: "Change Requests", level: "director" },
         { id: "designs", label: "Designs", level: "director" },
         { id: "tab-manager", label: "Tab Manager", level: "director" },
         { id: "engagement", label: "Engagement", level: "director" },
@@ -1795,6 +1797,7 @@ export default async function AdminPage() {
         <AdminSection id="sponsors">
           <SponsorsSection patreonUrl={(settings?.patreon_url as string | null) ?? null} />
           <SponsorApplicationsSection />
+          <SponsorChangeRequestsSection />
           <DesignsAdminSection />
           <TabManagerAdminSection />
           <SponsorEngagementSection />
