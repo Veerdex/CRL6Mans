@@ -76,6 +76,8 @@ export async function submitSponsorApplication(form: FormData): Promise<ApplyRes
   if (promoCode && !/^[A-Za-z0-9_-]+$/.test(promoCode))
     return { ok: false, message: "The promo code can only use letters, numbers, dashes and underscores." };
   if (promoCode && !promoDescription) return { ok: false, message: "Say what the promo code gets players." };
+  if (promoDescription && !promoDescription.includes("{PROMO}"))
+    return { ok: false, message: "Write {PROMO} in the promo message where the code should go." };
 
   const open = new Set(bookableMonths(new Date()));
   const months = [...new Set(form.getAll("months").filter((m): m is string => typeof m === "string"))].sort();

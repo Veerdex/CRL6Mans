@@ -2,6 +2,7 @@
 
 import { useState, useTransition, type ReactNode } from "react";
 import { submitSponsorApplication } from "./actions";
+import { formatPromoDescription } from "@/app/lib/sponsor-promo";
 import { SPONSOR_MAX_MONTHS_PER_APPLICATION, SPONSOR_MONTHLY_PRICE } from "@/app/lib/sponsor-months";
 
 type MonthOption = { key: string; label: string; booked: boolean };
@@ -39,6 +40,8 @@ export function SponsorApplicationForm({ months }: { months: MonthOption[] }) {
   const [picked, setPicked] = useState<string[]>([]);
   const [brandColor, setBrandColor] = useState("");
   const [promoCode, setPromoCode] = useState("");
+  const [promoDescription, setPromoDescription] = useState("");
+  const promoPreview = formatPromoDescription(promoDescription.trim(), promoCode.trim() || "YOURCODE");
   const [bannerWarning, setBannerWarning] = useState<string | null>(null);
 
   // Advice only: an admin crops whatever arrives, so an off-shape banner still submits.
@@ -135,15 +138,28 @@ export function SponsorApplicationForm({ months }: { months: MonthOption[] }) {
             className={`${input} font-mono`}
           />
         </Field>
-        <Field label="What it gets players" required={!!promoCode.trim()}>
+        <Field
+          label="Promo message"
+          required={!!promoCode.trim()}
+          hint="Write {PROMO} where the code should go; it is replaced with your code wherever the message is shown."
+        >
           <input
             name="promo_description"
+            value={promoDescription}
+            onChange={(e) => setPromoDescription(e.target.value)}
             maxLength={200}
             required={!!promoCode.trim()}
-            placeholder="15% off your first order"
+            pattern={String.raw`.*\{PROMO\}.*`}
+            title="Include {PROMO} where the code should appear"
+            placeholder="Use {PROMO} for 15% off your first order"
             className={input}
           />
         </Field>
+        {promoPreview && promoDescription.includes("{PROMO}") && (
+          <p className="text-sm text-zinc-400">
+            Players will see: <span className="text-amber-300">{promoPreview}</span>
+          </p>
+        )}
       </Section>
 
       <Section n={4} title="Assets">
