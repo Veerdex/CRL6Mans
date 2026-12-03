@@ -258,12 +258,12 @@ export function SponsorApplicationForm({ months }: { months: MonthOption[] }) {
       {/* Honeypot: off-screen for people, filled in by form bots. */}
       <input name="company_fax" tabIndex={-1} autoComplete="off" aria-hidden="true" className="absolute -left-[9999px] h-0 w-0 opacity-0" />
 
-      {error && <p className="text-sm text-red-400">{error}</p>}
+      {error && <p className="relative z-10 text-sm text-red-400">{error}</p>}
 
       <button
         type="submit"
         disabled={pending}
-        className="w-full rounded-lg bg-indigo-600 px-4 py-3 font-semibold text-on-accent hover:bg-indigo-500 disabled:opacity-50"
+        className="relative z-10 w-full rounded-lg bg-indigo-600 px-4 py-3 font-semibold text-on-accent hover:bg-indigo-500 disabled:opacity-50"
       >
         {pending ? "Submitting…" : "Submit application"}
       </button>
