@@ -4,6 +4,7 @@ import { useState, useTransition } from "react";
 import { upload } from "@vercel/blob/client";
 import type { Sponsor, SponsorLink, TabPlacement, TabSponsors } from "./sponsor-actions";
 import { monthLabel } from "@/app/lib/sponsor-months";
+import { SponsorContactLines } from "./sponsor-contact";
 import type { Design } from "./design-actions";
 import {
   createSponsor,
@@ -184,16 +185,7 @@ function SponsorApplicationInfo({ sponsor }: { sponsor: Sponsor }) {
   const app = sponsor.application;
   return (
     <div className="space-y-1 rounded-lg border border-zinc-800 bg-zinc-900 px-3 py-2 text-xs text-zinc-400">
-      {app && (
-        <p>
-          <span className="text-zinc-500">Contact: </span>
-          <span className="text-zinc-200">{app.contact_name}</span> ·{" "}
-          <a href={`mailto:${app.contact_email}`} className="text-indigo-400 hover:text-indigo-300">
-            {app.contact_email}
-          </a>
-          {app.contact_discord && <> · Discord {app.contact_discord}</>}
-        </p>
-      )}
+      {app && <SponsorContactLines name={app.contact_name} email={app.contact_email} discord={app.contact_discord} />}
       {sponsor.bookings.length > 0 && (
         <p>
           <span className="text-zinc-500">Booked: </span>

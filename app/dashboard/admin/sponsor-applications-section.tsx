@@ -6,6 +6,7 @@ import { formatPromoDescription } from "@/app/lib/sponsor-promo";
 import { monthLabel, SPONSOR_MONTHLY_PRICE } from "@/app/lib/sponsor-months";
 import { AdminSubSection } from "./admin-sub-section";
 import { ApplicationReviewButtons } from "./sponsor-application-review";
+import { SponsorContactLines } from "./sponsor-contact";
 
 const RECENT_REVIEWED = 20;
 
@@ -85,13 +86,9 @@ export async function SponsorApplicationsSection() {
                       {a.reviewed_at && <> · {new Date(a.reviewed_at).toLocaleDateString()}</>}
                     </span>
                   </div>
-                  <p className="mt-1 text-zinc-400">
-                    {a.contact_name} ·{" "}
-                    <a href={`mailto:${a.contact_email}`} className="text-indigo-400 hover:text-indigo-300">
-                      {a.contact_email}
-                    </a>
-                    {a.contact_discord && <> · Discord {a.contact_discord}</>}
-                  </p>
+                  <div className="mt-1 text-zinc-400">
+                    <SponsorContactLines name={a.contact_name} email={a.contact_email} discord={a.contact_discord} />
+                  </div>
                   {a.reject_reason && <p className="mt-1 text-zinc-400">Reason: {a.reject_reason}</p>}
                 </li>
               ))}
@@ -127,11 +124,7 @@ function ApplicationCard({ app, booked }: { app: Application; booked: Set<string
 
       <dl className="grid gap-x-6 gap-y-2 text-sm sm:grid-cols-2">
         <Item label="Contact">
-          {app.contact_name} ·{" "}
-          <a href={`mailto:${app.contact_email}`} className="text-indigo-400 hover:text-indigo-300">
-            {app.contact_email}
-          </a>
-          {app.contact_discord && <> · Discord {app.contact_discord}</>}
+          <SponsorContactLines name={app.contact_name} email={app.contact_email} discord={app.contact_discord} />
         </Item>
         <Item label="Months">
           {app.months.map((m) => (
