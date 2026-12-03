@@ -265,17 +265,21 @@ export function PodiumClient({
           </div>
         </div>
 
-        {/* Main body: champion + roster, accolades in a right-hand column (desktop) */}
-        <div className="relative flex-1 flex min-h-0">
-
-          {/* Mirrors the accolade column so the champion stays centred under the
-              title. Only wide enough to afford it: below 2xl the 288px it costs
-              would start squeezing the logo, and off-centre beats shrunken. */}
-          {accolades.length > 0 && <div aria-hidden className="hidden 2xl:block shrink-0 w-72" />}
+        {/* Main body: champion + roster, accolades to the right (desktop). The two
+            outer tracks split the leftover width evenly, so the champion stays
+            centred under the title and the accolades sit halfway between the logo
+            and the edge. When space runs short the left track gives way first and
+            the right never drops below the accolades' width, so they can't overlap
+            the logo; off-centre beats shrunken. */}
+        <div
+          className={`relative flex-1 flex min-h-0 ${
+            accolades.length > 0 ? "lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(0,auto)_minmax(18rem,1fr)]" : ""
+          }`}
+        >
 
           {/* Champion column */}
           <div
-            className="flex-1 min-w-0 flex flex-col items-center justify-center gap-4 px-6 py-6"
+            className="flex-1 min-w-0 lg:col-start-2 flex flex-col items-center justify-center gap-4 px-6 py-6"
             style={{ animation: "fade-up 0.65s 0.1s ease-out both" }}
           >
             <p className="text-sm font-bold uppercase tracking-[0.25em] text-amber-400">Champion</p>
@@ -367,7 +371,7 @@ export function PodiumClient({
               centered logo collided as soon as the content area dropped under ~1100px,
               which a 1280px laptop with the sidebar open does. */}
           {accolades.length > 0 && (
-            <div className="hidden lg:flex flex-col shrink-0 self-center w-72 max-h-full gap-2.5 overflow-y-auto pr-5 py-6">
+            <div className="hidden lg:flex lg:col-start-3 flex-col self-center justify-self-center w-72 max-h-full gap-2.5 overflow-y-auto px-3 py-6">
               <AccoladeList accolades={accolades} />
             </div>
           )}
