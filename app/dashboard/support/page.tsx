@@ -277,6 +277,12 @@ export default async function SupportPage() {
               </a>
             )}
             {previewTiers.length > 0 && <BenefitsPreview tiers={previewTiers} benefits={previewBenefits} />}
+            <a
+              href="/sponsor"
+              className="inline-flex items-center gap-2 px-6 py-3 bg-indigo-600 hover:bg-indigo-500 text-white text-sm font-semibold rounded-lg transition-colors"
+            >
+              Become a Sponsor
+            </a>
           </div>
           {!patreonUrl && (
             <p className="text-sm text-zinc-500">Patron sign-ups are coming soon — check back shortly.</p>
