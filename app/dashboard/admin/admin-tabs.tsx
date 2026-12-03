@@ -97,6 +97,28 @@ export function AdminTabsProvider({ sections, children }: { sections: SidebarSec
     const storedPanel = localStorage.getItem(OPEN_MOBILE_PANEL_KEY);
     if (storedPanel !== null) setOpenMobilePanelState(storedPanel);
 
+    // A notification links straight to a tab with ?section=&tab=. It wins over
+    // the stored selection, becomes the stored selection, and leaves the URL so
+    // a later refresh doesn't keep snapping back to it.
+    const params = new URLSearchParams(window.location.search);
+    const linkedSection = params.get("section");
+    const linkedTab = params.get("tab");
+    if (linkedSection && linkedTab && visibleTabs.has(tabKey(linkedSection, linkedTab))) {
+      setActiveSectionState(linkedSection);
+      localStorage.setItem(ACTIVE_SECTION_KEY, linkedSection);
+      setActiveSubTabBySectionState((prev) => {
+        const next = { ...prev, [linkedSection]: linkedTab };
+        localStorage.setItem(ACTIVE_SUBTAB_KEY, JSON.stringify(next));
+        return next;
+      });
+    }
+    if (linkedSection || linkedTab) {
+      params.delete("section");
+      params.delete("tab");
+      const rest = params.toString();
+      window.history.replaceState(window.history.state, "", window.location.pathname + (rest ? `?${rest}` : ""));
+    }
+
     setHydrated(true);
     return () => mql.removeEventListener("change", onChange);
     // eslint-disable-next-line react-hooks/exhaustive-deps

@@ -298,14 +298,33 @@ export async function deleteSponsor(
     .eq("id", sponsorId)
     .single();
 
+  // Read before the delete: on delete set null erases which bookings were this
+  // sponsor's, which would leave its months booked by no one and closed to
+  // applicants. A paid month stays booked; the money has changed hands.
+  const { data: unpaid } = await supabaseAdmin
+    .from("sponsor_bookings")
+    .select("month")
+    .eq("sponsor_id", sponsorId)
+    .eq("paid", false);
+
   const { error } = await supabaseAdmin.from("sponsors").delete().eq("id", sponsorId);
   if (error) return { error: error.message };
+
+  if (unpaid?.length) {
+    await supabaseAdmin
+      .from("sponsor_bookings")
+      .delete()
+      .in("month", unpaid.map((b) => b.month))
+      .is("sponsor_id", null)
+      .eq("paid", false);
+  }
 
   if (media) await deleteBlobs(Object.values(media));
 
   revalidatePath("/dashboard/admin");
   revalidatePath("/dashboard/sponsors");
   revalidatePath("/dashboard", "layout");
+  revalidatePath("/sponsor");
   return { ok: true };
 }
 

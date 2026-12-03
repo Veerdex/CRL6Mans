@@ -151,7 +151,7 @@ export async function submitSponsorApplication(form: FormData): Promise<ApplyRes
     {
       title: "New Sponsor Application",
       body: `${businessName.slice(0, 60)} applied to sponsor ${monthCount}.`,
-      url: "/dashboard/admin",
+      url: "/dashboard/admin?section=sponsors&tab=applications",
       tag: "sponsor-application",
     },
     "sponsor_applications"

@@ -1791,10 +1791,10 @@ export default async function AdminPage() {
       {userIsDirector && (
         <AdminSection id="sponsors">
           <SponsorsSection patreonUrl={(settings?.patreon_url as string | null) ?? null} />
+          <SponsorApplicationsSection />
           <DesignsAdminSection />
           <TabManagerAdminSection />
           <SponsorEngagementSection />
-          <SponsorApplicationsSection />
           <ThemeDesignerAdminSection />
         </AdminSection>
       )}
