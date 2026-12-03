@@ -230,9 +230,9 @@ export function LoginClient({ error }: { error?: string }) {
         </p>
       </div>
 
-      {/* Outside the card so it stays visible through the idle fade, which
-          Epic's "clearly visible" requirement rules out hiding. */}
-      <div className="relative z-[2] w-full max-w-md px-4 space-y-1 text-center text-[11px] leading-snug text-zinc-400 [text-shadow:0_1px_2px_rgb(0_0_0/0.8)]">
+      <div
+        style={{ opacity: showCard ? 1 : 0, transition: `opacity ${FADE_MS}ms ease-in-out` }}
+        className="relative z-[2] w-full max-w-md px-4 space-y-1 text-center text-[11px] leading-snug text-zinc-400 [text-shadow:0_1px_2px_rgb(0_0_0/0.8)]">
         {EPIC_MARKETING_NOTICES.map((n) => (
           <p key={n}>{n}</p>
         ))}
