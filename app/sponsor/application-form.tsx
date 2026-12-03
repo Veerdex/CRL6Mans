@@ -11,7 +11,7 @@ const input =
 
 function Section({ n, title, children }: { n: number; title: string; children: ReactNode }) {
   return (
-    <fieldset className="space-y-4 rounded-xl border border-zinc-800 bg-zinc-900 p-5">
+    <fieldset className="relative z-10 space-y-4 rounded-xl border border-zinc-800 bg-zinc-900 p-5">
       <legend className="px-1 text-sm font-semibold text-white">
         {n}. {title}
       </legend>
@@ -62,7 +62,7 @@ export function SponsorApplicationForm({ months }: { months: MonthOption[] }) {
 
   if (done) {
     return (
-      <div className="rounded-xl border border-emerald-800 bg-emerald-950 p-6 text-emerald-200">
+      <div className="relative z-10 rounded-xl border border-emerald-800 bg-emerald-950 p-6 text-emerald-200">
         <p className="font-semibold text-white">Application received. Thank you!</p>
         <p className="mt-2 text-sm">
           We&apos;ll review it and reply to the email you gave us. Nothing is booked or charged until we approve it and send
