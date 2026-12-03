@@ -96,13 +96,15 @@ function SponsorHeader({ sponsor, clickable }: { sponsor: PublicSponsor; clickab
           <SponsorLogo src={sponsor.logo_url} alt={sponsor.name} height={64} />
         </div>
       )}
-      <h2
-        className={`text-2xl font-bold text-white${
-          clickable ? " transition-colors duration-200 group-hover:text-[#e88a24]" : ""
-        }`}
-      >
-        {sponsor.name}
-      </h2>
+      {!sponsor.logo_url && (
+        <h2
+          className={`text-2xl font-bold text-white${
+            clickable ? " transition-colors duration-200 group-hover:text-[#e88a24]" : ""
+          }`}
+        >
+          {sponsor.name}
+        </h2>
+      )}
     </div>
   );
 }
@@ -111,7 +113,7 @@ export function SponsorCard({ sponsor, tracking }: { sponsor: PublicSponsor; tra
   const promoText = formatPromoDescription(sponsor.promo_description, sponsor.promo_code);
 
   return (
-    <div className="bg-zinc-900/90 border border-zinc-800 rounded-2xl p-6 space-y-4">
+    <div className="space-y-4">
       <Tracked tracking={tracking} sponsorId={sponsor.id} placement="card_header">
         {sponsor.click_url ? (
           <a
