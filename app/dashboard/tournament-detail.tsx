@@ -12,7 +12,7 @@ import { tournamentRulesContext } from "./rules/rules-filter";
 import { PresetEmblemRow } from "./preset-emblem-row";
 import { getPublicSponsors, type PublicSponsor } from "@/app/lib/sponsors-public";
 import { getPublicDesigns, type PublicDesign } from "@/app/lib/designs-public";
-import { prizePoolTotal } from "@/app/lib/career-points";
+import { combinedPrizes, prizePoolTotal } from "@/app/lib/career-points";
 import { SponsorCard } from "@/app/lib/sponsor-display";
 import { EpicNotices } from "@/app/lib/epic-notices-block";
 import { cropStyle, type MediaCrop } from "@/app/lib/media-crop";
@@ -98,11 +98,11 @@ export async function TournamentDetailView({
 }) {
   const tab: TabId = TABS.some((tb) => tb.id === rawTab) ? (rawTab as TabId) : "overview";
 
-  const [{ data: t }, { data: settings }, { data: player }, publicSponsors, publicDesigns, canEditRules, moderator] = await Promise.all([
+  const [{ data: tRow }, { data: settings }, { data: player }, publicSponsors, publicDesigns, canEditRules, moderator] = await Promise.all([
     supabaseAdmin
       .from("tournaments")
       .select(
-        "id, name, overview, status, join_mode, team_assignment, team_size, signups_open, signups_closed, draft_open_at, draft_close_at, draft_start_at, season_start_at, season_format, stage_starts, sponsor_id, design_id, prize_1st, prize_2nd, prize_3rd4th, min_mmr_2v2, min_mmr_3v3, summary, is_test"
+        "id, name, overview, status, join_mode, team_assignment, team_size, signups_open, signups_closed, draft_open_at, draft_close_at, draft_start_at, season_start_at, season_format, stage_starts, sponsor_id, design_id, prize_1st, prize_2nd, prize_3rd4th, sponsor_prize_1st, sponsor_prize_2nd, sponsor_prize_3rd4th, min_mmr_2v2, min_mmr_3v3, summary, is_test"
       )
       .eq("id", tournamentId)
       .maybeSingle(),
@@ -113,6 +113,9 @@ export async function TournamentDetailView({
     isDirectorVerified(discordId),
     isModerator(discordId),
   ]);
+
+  // Players see one prize per placement: the league's and the sponsor's combined.
+  const t = tRow && { ...tRow, ...combinedPrizes(tRow) };
 
   // A test tournament reads as nonexistent to anyone who isn't staff.
   if (!t || (t.is_test && !moderator)) {

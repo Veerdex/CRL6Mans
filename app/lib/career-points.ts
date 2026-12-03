@@ -71,6 +71,29 @@ export function prizePoolTotal(
   return (first ?? 0) + (second ?? 0) + 2 * (thirdFourth ?? 0);
 }
 
+export type PrizeRow = {
+  prize_1st?: number | null;
+  prize_2nd?: number | null;
+  prize_3rd4th?: number | null;
+  sponsor_prize_1st?: number | null;
+  sponsor_prize_2nd?: number | null;
+  sponsor_prize_3rd4th?: number | null;
+};
+
+const addPrize = (a: number | null | undefined, b: number | null | undefined) => (a ?? 0) + (b ?? 0) || null;
+
+/**
+ * Sponsor money is added on top of the league's own per placement. Players only
+ * ever see the combined amounts, and the archive (so career points) records them.
+ */
+export function combinedPrizes(row: PrizeRow): { prize_1st: number | null; prize_2nd: number | null; prize_3rd4th: number | null } {
+  return {
+    prize_1st: addPrize(row.prize_1st, row.sponsor_prize_1st),
+    prize_2nd: addPrize(row.prize_2nd, row.sponsor_prize_2nd),
+    prize_3rd4th: addPrize(row.prize_3rd4th, row.sponsor_prize_3rd4th),
+  };
+}
+
 /**
  * Raw placement score p, always spanning exactly 100 (1st) down to 1 (last)
  * whatever N is. The curve's steepness is what N changes: a < 1 is steeper than

@@ -17,7 +17,7 @@ import { resetSeason } from "./league-actions";
 import { cancelFantasyForEvent, endFantasySeason, snapshotFantasySeason } from "@/app/lib/fantasy-season-end";
 import { pushToAllApproved, pushToAdmins, pushToTournamentEntrants } from "@/app/lib/push";
 import { DEFAULT_TEAM_SIZE, normalizeTeamSize } from "@/app/lib/team-size";
-import { prizePoolTotal } from "@/app/lib/career-points";
+import { combinedPrizes, prizePoolTotal } from "@/app/lib/career-points";
 import { START_REMINDER_LEAD_MS } from "@/app/lib/tournament-embeds";
 
 export type JoinMode = "teams" | "players";
@@ -50,6 +50,9 @@ export type TournamentInput = {
   prize_1st: number | null;
   prize_2nd: number | null;
   prize_3rd4th: number | null;
+  sponsor_prize_1st?: number | null;
+  sponsor_prize_2nd?: number | null;
+  sponsor_prize_3rd4th?: number | null;
 };
 
 export type Tournament = TournamentInput & {
@@ -219,19 +222,26 @@ function sanitize(input: TournamentInput): { value?: TournamentInput; error?: st
   };
 }
 
-type Prizes = { prize_1st: number | null; prize_2nd: number | null; prize_3rd4th: number | null };
+const PRIZE_FIELDS = [
+  ["prize_1st", "1st place prize"],
+  ["prize_2nd", "2nd place prize"],
+  ["prize_3rd4th", "3rd-4th place prize"],
+  ["sponsor_prize_1st", "1st place sponsor prize"],
+  ["sponsor_prize_2nd", "2nd place sponsor prize"],
+  ["sponsor_prize_3rd4th", "3rd-4th place sponsor prize"],
+] as const;
+
+type Prizes = Record<(typeof PRIZE_FIELDS)[number][0], number | null>;
 
 function sanitizePrizes(input: TournamentInput): { value: Prizes; error?: undefined } | { value?: undefined; error: string } {
-  const prize1st = input.prize_1st != null ? Number(input.prize_1st) : null;
-  const prize2nd = input.prize_2nd != null ? Number(input.prize_2nd) : null;
-  const prize3rd4th = input.prize_3rd4th != null ? Number(input.prize_3rd4th) : null;
-  if (prize1st !== null && (!Number.isInteger(prize1st) || prize1st < 0))
-    return { error: "1st place prize must be a non-negative whole number." };
-  if (prize2nd !== null && (!Number.isInteger(prize2nd) || prize2nd < 0))
-    return { error: "2nd place prize must be a non-negative whole number." };
-  if (prize3rd4th !== null && (!Number.isInteger(prize3rd4th) || prize3rd4th < 0))
-    return { error: "3rd-4th place prize must be a non-negative whole number." };
-  return { value: { prize_1st: prize1st || null, prize_2nd: prize2nd || null, prize_3rd4th: prize3rd4th || null } };
+  const value = {} as Prizes;
+  for (const [key, label] of PRIZE_FIELDS) {
+    const n = input[key] != null ? Number(input[key]) : null;
+    if (n !== null && (!Number.isInteger(n) || n < 0))
+      return { error: `${label} must be a non-negative whole number.` };
+    value[key] = n || null;
+  }
+  return { value };
 }
 
 // Off for now. Both announcements below are built and working; flip this to true
@@ -245,7 +255,8 @@ const ANNOUNCE_TOURNAMENT_CHANGES: boolean = false;
 // left to /dashboard, where <LocalTime> shows every date in the reader's own zone.
 function tournamentHeadline(t: TournamentInput): string {
   const parts = [`${t.team_size}v${t.team_size}`];
-  const pool = prizePoolTotal(t.prize_1st, t.prize_2nd, t.prize_3rd4th);
+  const c = combinedPrizes(t);
+  const pool = prizePoolTotal(c.prize_1st, c.prize_2nd, c.prize_3rd4th);
   if (pool > 0) parts.push(`$${pool.toLocaleString()} prize pool`);
   parts.push(t.join_mode === "teams" ? "team sign-ups" : "solo sign-ups");
   return parts.join(" · ");
@@ -265,6 +276,9 @@ const NOTIFIED_FIELDS = [
   "prize_1st",
   "prize_2nd",
   "prize_3rd4th",
+  "sponsor_prize_1st",
+  "sponsor_prize_2nd",
+  "sponsor_prize_3rd4th",
 ] as const;
 
 const CHANGE_LABELS: Record<(typeof NOTIFIED_FIELDS)[number], string> = {
@@ -278,6 +292,9 @@ const CHANGE_LABELS: Record<(typeof NOTIFIED_FIELDS)[number], string> = {
   prize_1st: "prize pool",
   prize_2nd: "prize pool",
   prize_3rd4th: "prize pool",
+  sponsor_prize_1st: "prize pool",
+  sponsor_prize_2nd: "prize pool",
+  sponsor_prize_3rd4th: "prize pool",
 };
 
 const DATE_FIELDS = new Set(["draft_open_at", "draft_close_at", "draft_start_at", "season_start_at"]);
@@ -356,7 +373,7 @@ export async function updateTournament(id: string, input: TournamentInput) {
     // Spelled out because the typed client parses the select at compile time and
     // can't read a template literal. Keep in step with NOTIFIED_FIELDS.
     .select(
-      "status, is_test, name, team_size, join_mode, draft_open_at, draft_close_at, draft_start_at, season_start_at, prize_1st, prize_2nd, prize_3rd4th",
+      "status, is_test, name, team_size, join_mode, draft_open_at, draft_close_at, draft_start_at, season_start_at, prize_1st, prize_2nd, prize_3rd4th, sponsor_prize_1st, sponsor_prize_2nd, sponsor_prize_3rd4th",
     )
     .eq("id", id)
     .single();
@@ -825,7 +842,7 @@ export async function completeTournament() {
 
   const { data: tournament } = await supabaseAdmin
     .from("tournaments")
-    .select("is_test, stats_enabled, name, season_format, join_mode, team_assignment, started_at, prize_1st, prize_2nd, prize_3rd4th")
+    .select("is_test, stats_enabled, name, season_format, join_mode, team_assignment, started_at, prize_1st, prize_2nd, prize_3rd4th, sponsor_prize_1st, sponsor_prize_2nd, sponsor_prize_3rd4th")
     .eq("id", activeId).single();
   const isTest = tournament?.is_test ?? false;
 
@@ -850,9 +867,10 @@ export async function completeTournament() {
       seasonFormat: tournament!.season_format ?? null,
       joinMode: (tournament!.join_mode as "teams" | "players" | null) ?? null,
       teamAssignment: (tournament!.team_assignment as "snake_draft" | "auto_balance" | null) ?? null,
-      prize1st: (tournament!.prize_1st as number | null) ?? null,
-      prize2nd: (tournament!.prize_2nd as number | null) ?? null,
-      prize3rd4th: (tournament!.prize_3rd4th as number | null) ?? null,
+      // The combined pool is what's archived, so sponsor money counts toward career points.
+      prize1st: combinedPrizes(tournament!).prize_1st,
+      prize2nd: combinedPrizes(tournament!).prize_2nd,
+      prize3rd4th: combinedPrizes(tournament!).prize_3rd4th,
       startedAt: tournament!.started_at ?? null,
       endedAt,
     }),

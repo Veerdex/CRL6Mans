@@ -24,6 +24,8 @@ interface LeagueControlsProps {
   seasonPrize1st: number | null;
   seasonPrize2nd: number | null;
   seasonPrize3rd4th: number | null;
+  /** 1st, 2nd, 3rd-4th: added on top of the league's amounts above. */
+  seasonSponsorPrizes: (number | null)[];
   seasonAccoladePrizes: Record<string, number | null>;
   draftActive: boolean;
   draftPhase: string | null;
@@ -66,7 +68,7 @@ const COMMANDS: Record<ActionKey, { label: string; code: string; description: st
   },
 };
 
-export function LeagueControls({ draftOpen, matchDeadlineDay, matchPlayDay, matchPlayHour, minMmr2v2, minMmr3v3, seasonPrize1st, seasonPrize2nd, seasonPrize3rd4th, seasonAccoladePrizes, draftActive, draftPhase, hasPickDeadline, seasonActive, eventActive, testingMode, notificationsEnabled, draftCurrentMax, teamSlotCount, draftFormatMax, seasonFormatLabel, isTestSeason, subsEnabled, isCEO }: LeagueControlsProps) {
+export function LeagueControls({ draftOpen, matchDeadlineDay, matchPlayDay, matchPlayHour, minMmr2v2, minMmr3v3, seasonPrize1st, seasonPrize2nd, seasonPrize3rd4th, seasonSponsorPrizes, seasonAccoladePrizes, draftActive, draftPhase, hasPickDeadline, seasonActive, eventActive, testingMode, notificationsEnabled, draftCurrentMax, teamSlotCount, draftFormatMax, seasonFormatLabel, isTestSeason, subsEnabled, isCEO }: LeagueControlsProps) {
   const [isPending, startTransition] = useTransition();
   const [active, setActive] = useState<ActionKey | null>(null);
   const [codeInput, setCodeInput] = useState("");
@@ -98,6 +100,9 @@ export function LeagueControls({ draftOpen, matchDeadlineDay, matchPlayDay, matc
   const [prize1st, setPrize1st] = useState(seasonPrize1st != null ? String(seasonPrize1st) : "");
   const [prize2nd, setPrize2nd] = useState(seasonPrize2nd != null ? String(seasonPrize2nd) : "");
   const [prize3rd4th, setPrize3rd4th] = useState(seasonPrize3rd4th != null ? String(seasonPrize3rd4th) : "");
+  const [sponsorPrizes, setSponsorPrizes] = useState<string[]>(() =>
+    seasonSponsorPrizes.map(v => (v != null ? String(v) : "")),
+  );
   const [accoladePrizes, setAccoladePrizes] = useState<Record<string, string>>(() =>
     Object.fromEntries(SEASON_ACCOLADES.map(a => [a.key, seasonAccoladePrizes[a.key] != null ? String(seasonAccoladePrizes[a.key]) : ""])),
   );
@@ -361,6 +366,25 @@ export function LeagueControls({ draftOpen, matchDeadlineDay, matchPlayDay, matc
             />
           </div>
         </div>
+        <div className="space-y-1.5">
+          <p className="text-xs text-zinc-400">Sponsor prize (added on top; players only see the combined amount)</p>
+          <div className="grid grid-cols-3 gap-4 max-w-md">
+            {["1st place", "2nd place", "3rd-4th (each)"].map((label, i) => (
+              <div key={label} className="space-y-1.5">
+                <label className="text-xs text-zinc-500">{label}</label>
+                <input
+                  type="number"
+                  min={0}
+                  value={sponsorPrizes[i]}
+                  onChange={e => setSponsorPrizes(p => p.map((v, j) => (j === i ? e.target.value : v)))}
+                  placeholder="0"
+                  aria-label={`Sponsor prize, ${label}`}
+                  className="w-full bg-zinc-900 border border-zinc-700 rounded-lg px-2 py-1.5 text-sm text-white placeholder-zinc-600 focus:outline-none focus:ring-1 focus:ring-indigo-500"
+                />
+              </div>
+            ))}
+          </div>
+        </div>
         <div className="border-t border-zinc-700 pt-4 space-y-3">
           <div>
             <p className="text-sm font-medium text-white">Accolade Values</p>
@@ -397,6 +421,7 @@ export function LeagueControls({ draftOpen, matchDeadlineDay, matchPlayDay, matc
               Object.fromEntries(
                 SEASON_ACCOLADES.map(a => [a.key, (accoladePrizes[a.key] ?? "").trim() === "" ? null : Number(accoladePrizes[a.key])]),
               ),
+              sponsorPrizes.map(v => (v.trim() === "" ? null : Number(v))),
             );
             showFeedback(result.message, result.ok);
           })}

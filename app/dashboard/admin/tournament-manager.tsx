@@ -222,6 +222,9 @@ type FormState = {
   prize1st: string;
   prize2nd: string;
   prize3rd4th: string;
+  sponsorPrize1st: string;
+  sponsorPrize2nd: string;
+  sponsorPrize3rd4th: string;
 };
 
 const EMPTY_FORM: FormState = {
@@ -252,6 +255,9 @@ const EMPTY_FORM: FormState = {
   prize1st: "",
   prize2nd: "",
   prize3rd4th: "",
+  sponsorPrize1st: "",
+  sponsorPrize2nd: "",
+  sponsorPrize3rd4th: "",
 };
 
 const inputCls =
@@ -384,6 +390,9 @@ export function TournamentManager({
       prize_1st: form.prize1st ? parseInt(form.prize1st) || null : null,
       prize_2nd: form.prize2nd ? parseInt(form.prize2nd) || null : null,
       prize_3rd4th: form.prize3rd4th ? parseInt(form.prize3rd4th) || null : null,
+      sponsor_prize_1st: form.sponsorPrize1st ? parseInt(form.sponsorPrize1st) || null : null,
+      sponsor_prize_2nd: form.sponsorPrize2nd ? parseInt(form.sponsorPrize2nd) || null : null,
+      sponsor_prize_3rd4th: form.sponsorPrize3rd4th ? parseInt(form.sponsorPrize3rd4th) || null : null,
     };
   };
 
@@ -508,6 +517,9 @@ export function TournamentManager({
       prize1st: t.prize_1st ? String(t.prize_1st) : "",
       prize2nd: t.prize_2nd ? String(t.prize_2nd) : "",
       prize3rd4th: t.prize_3rd4th ? String(t.prize_3rd4th) : "",
+      sponsorPrize1st: t.sponsor_prize_1st ? String(t.sponsor_prize_1st) : "",
+      sponsorPrize2nd: t.sponsor_prize_2nd ? String(t.sponsor_prize_2nd) : "",
+      sponsorPrize3rd4th: t.sponsor_prize_3rd4th ? String(t.sponsor_prize_3rd4th) : "",
     });
     setFeedback(null);
   };
@@ -898,41 +910,32 @@ export function TournamentManager({
             only read from it when the tournament completes. */}
         <div className="bg-zinc-800 border border-zinc-700 rounded-xl p-4 space-y-3">
           <p className="text-xs font-semibold text-zinc-400 uppercase tracking-wider">Prize Pool (optional)</p>
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-            <div>
-              <label className={labelCls}>1st place</label>
-              <input
-                type="number"
-                min={0}
-                className={inputCls}
-                value={form.prize1st}
-                onChange={(e) => setForm({ ...form, prize1st: e.target.value })}
-                placeholder="0"
-              />
+          {([
+            ["League", ["prize1st", "prize2nd", "prize3rd4th"]],
+            ["Sponsor (added on top)", ["sponsorPrize1st", "sponsorPrize2nd", "sponsorPrize3rd4th"]],
+          ] as const).map(([group, keys]) => (
+            <div key={group} className="space-y-2">
+              <p className="text-xs text-zinc-500">{group}</p>
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                {keys.map((key, i) => (
+                  <div key={key}>
+                    <label className={labelCls}>{["1st place", "2nd place", "3rd-4th place (each)"][i]}</label>
+                    <input
+                      type="number"
+                      min={0}
+                      className={inputCls}
+                      value={form[key]}
+                      onChange={(e) => setForm({ ...form, [key]: e.target.value })}
+                      placeholder="0"
+                    />
+                  </div>
+                ))}
+              </div>
             </div>
-            <div>
-              <label className={labelCls}>2nd place</label>
-              <input
-                type="number"
-                min={0}
-                className={inputCls}
-                value={form.prize2nd}
-                onChange={(e) => setForm({ ...form, prize2nd: e.target.value })}
-                placeholder="0"
-              />
-            </div>
-            <div>
-              <label className={labelCls}>3rd-4th place (each)</label>
-              <input
-                type="number"
-                min={0}
-                className={inputCls}
-                value={form.prize3rd4th}
-                onChange={(e) => setForm({ ...form, prize3rd4th: e.target.value })}
-                placeholder="0"
-              />
-            </div>
-          </div>
+          ))}
+          <p className="text-xs text-zinc-500">
+            Players only see the combined amount per placement, and career points use the combined pool.
+          </p>
         </div>
 
         <fieldset disabled={live} className={`space-y-4 min-w-0 ${lockCls}`}>

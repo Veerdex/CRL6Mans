@@ -26,6 +26,7 @@ import { clearSeasonPool, enterSeasonPool, isInSeasonPool, leaveSeasonPool, rest
 
 const TEAM_ROLE_COLOR = 0x3498db; // blue
 import { supabaseAdmin } from "@/app/lib/supabase";
+import { combinedPrizes } from "@/app/lib/career-points";
 
 const NAMES_A = ["Arctic", "Blazing", "Chrome", "Dark", "Eclipse", "Frost", "Ghost", "Hyper", "Iron", "Jade", "Kinetic", "Lunar", "Mystic", "Neon", "Orbital"];
 const NAMES_B = ["Ace", "Blaze", "Claw", "Dragon", "Falcon", "Gear", "Hawk", "Ion", "Jaguar", "Lance", "Mach", "Nova", "Orbit", "Pulse", "Viper"];
@@ -690,7 +691,7 @@ export async function completeSeason(): Promise<{ ok?: boolean; error?: string; 
 
   const { data: settings } = await supabaseAdmin
     .from("league_settings")
-    .select("season_active, season_format, is_test_season, season_prize_1st, season_prize_2nd, season_prize_3rd4th, accolade_prize_mvp, accolade_prize_offensive, accolade_prize_defensive, accolade_prize_rookie")
+    .select("season_active, season_format, is_test_season, season_prize_1st, season_prize_2nd, season_prize_3rd4th, season_sponsor_prize_1st, season_sponsor_prize_2nd, season_sponsor_prize_3rd4th, accolade_prize_mvp, accolade_prize_offensive, accolade_prize_defensive, accolade_prize_rookie")
     .single();
   if (!settings?.season_active) return { error: "No active season to complete." };
 
@@ -769,9 +770,14 @@ export async function completeSeason(): Promise<{ ok?: boolean; error?: string; 
     seasonFormat: settings.season_format ?? null,
     joinMode: null,
     teamAssignment: null,
-    prize1st: (settings.season_prize_1st as number | null) ?? null,
-    prize2nd: (settings.season_prize_2nd as number | null) ?? null,
-    prize3rd4th: (settings.season_prize_3rd4th as number | null) ?? null,
+    // The combined pool is what's archived, so sponsor money counts toward career points.
+    ...(() => {
+      const c = combinedPrizes({
+        prize_1st: settings.season_prize_1st, prize_2nd: settings.season_prize_2nd, prize_3rd4th: settings.season_prize_3rd4th,
+        sponsor_prize_1st: settings.season_sponsor_prize_1st, sponsor_prize_2nd: settings.season_sponsor_prize_2nd, sponsor_prize_3rd4th: settings.season_sponsor_prize_3rd4th,
+      });
+      return { prize1st: c.prize_1st, prize2nd: c.prize_2nd, prize3rd4th: c.prize_3rd4th };
+    })(),
     startedAt: null,
     endedAt,
   });
@@ -1162,6 +1168,7 @@ export async function saveSeasonPrizes(
   prize2nd: number | null,
   prize3rd4th: number | null,
   accoladePrizes: Record<string, number | null> = {},
+  sponsorPrizes: (number | null)[] = [null, null, null],
 ) {
   await verifyAdmin();
   const norm = (v: number | null): number | null | undefined => {
@@ -1172,13 +1179,17 @@ export async function saveSeasonPrizes(
   const a = norm(prize1st);
   const b = norm(prize2nd);
   const c = norm(prize3rd4th);
-  if (a === undefined || b === undefined || c === undefined)
+  const [sa, sb, sc] = [0, 1, 2].map((i) => norm(sponsorPrizes[i] ?? null));
+  if ([a, b, c, sa, sb, sc].some((v) => v === undefined))
     return { ok: false, message: "Prize amounts must be non-negative whole numbers." };
 
   const update: Record<string, unknown> = {
     season_prize_1st: a,
     season_prize_2nd: b,
     season_prize_3rd4th: c,
+    season_sponsor_prize_1st: sa,
+    season_sponsor_prize_2nd: sb,
+    season_sponsor_prize_3rd4th: sc,
     updated_at: new Date().toISOString(),
   };
   for (const meta of SEASON_ACCOLADES) {

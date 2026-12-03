@@ -28,6 +28,7 @@ import { buildTimeline, nextTimelineEvent, projectedTeamCount, projectedEndIso, 
 import type { SeasonFormatConfig } from "@/app/dashboard/season/format-constants";
 import { TournamentDetailView } from "./tournament-detail";
 import { SponsoredByLine } from "./sponsored-by-line";
+import { combinedPrizes } from "@/app/lib/career-points";
 
 export default async function DashboardPage({
   searchParams,
@@ -58,7 +59,7 @@ export default async function DashboardPage({
       .eq("players.status", "approved"),
     supabaseAdmin
       .from("tournaments")
-      .select("id, name, status, signups_open, signups_closed, summary, season_format, ended_at, join_mode, team_assignment, draft_open_at, draft_close_at, draft_start_at, season_start_at, hidden_from_home, stage_starts, min_teams, team_limit, team_size, sponsor_id, design_id, prize_1st, prize_2nd, prize_3rd4th, is_test")
+      .select("id, name, status, signups_open, signups_closed, summary, season_format, ended_at, join_mode, team_assignment, draft_open_at, draft_close_at, draft_start_at, season_start_at, hidden_from_home, stage_starts, min_teams, team_limit, team_size, sponsor_id, design_id, prize_1st, prize_2nd, prize_3rd4th, sponsor_prize_1st, sponsor_prize_2nd, sponsor_prize_3rd4th, is_test")
       .in("status", ["scheduled", "active", "completed"])
       .order("created_at", { ascending: false }),
     supabaseAdmin
@@ -129,7 +130,8 @@ export default async function DashboardPage({
   const draftQueue = draftQueueRes.data ?? [];
   // Test tournaments are staff-only, and while one runs the league state it
   // drives (draft, season) is hidden along with it.
-  const allTournaments = tournamentsRes.data ?? [];
+  // Players see one prize per placement: the league's and the sponsor's combined.
+  const allTournaments = (tournamentsRes.data ?? []).map((t) => ({ ...t, ...combinedPrizes(t) }));
   const hideTestEvent = !moderator && allTournaments.some((t) => t.status === "active" && t.is_test);
   const tournaments = moderator ? allTournaments : allTournaments.filter((t) => !t.is_test);
   const sponsorById = new Map(publicSponsors.map((s) => [s.id, s]));
