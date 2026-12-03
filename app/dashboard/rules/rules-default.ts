@@ -115,6 +115,8 @@ In tournaments where teams sign up already formed, **substitutes are not availab
 
 # Section 6 — Timeouts
 
+Timeouts apply to seasons only. Tournaments have no technical or tactical timeouts.
+
 ### 6.1 Technical Timeout
 
 Each team gets **one technical timeout per series** (max 2 minutes). May be called at any point for disconnects, lag, or connection issues. The admin will pause the game. If a player cannot reconnect within the timeout, their team plays with available players. Both teams are responsible for tracking the timer from the moment the game is paused.

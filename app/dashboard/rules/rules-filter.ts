@@ -48,7 +48,7 @@ const SECTION_VISIBILITY: Record<string, (ctx: RulesContext) => boolean> = {
   "3": (ctx) => ctx.joinMode !== "teams",
   "3.1": (ctx) => ctx.joinMode !== "teams",
   "3.2": (ctx) => ctx.joinMode !== "teams" && ctx.teamAssignment !== "auto_balance",
-  "3.3": (ctx) => ctx.joinMode !== "teams" && ctx.teamAssignment === "auto_balance",
+  "3.3": (ctx) => ctx.joinMode !== "teams" && ctx.teamAssignment !== "snake_draft",
   "3.4": (ctx) => ctx.joinMode !== "teams",
   "5.1": (ctx) => ctx.joinMode !== "teams",
   "5.2": (ctx) => ctx.joinMode !== "teams",
@@ -63,7 +63,8 @@ const SECTION_VISIBILITY: Record<string, (ctx: RulesContext) => boolean> = {
   "7.3": (ctx) => ctx.scope === "season",
 };
 
-const HEADING_RE = /^(#{2,3})\s+(?:Section\s+)?(\d+(?:\.\d+)?)\b/;
+// Sections are "# Section N" (older saved copies may use "##"), subsections "###".
+const HEADING_RE = /^(#{1,3})\s+(?:Section\s+)?(\d+(?:\.\d+)?)\b/;
 const MMR_NOTE_TOKEN = "{{MMR_NOTE}}";
 const GAMEMODE_TOKEN = "{{GAMEMODE}}";
 
@@ -73,7 +74,7 @@ const GAMEMODE_TOKEN = "{{GAMEMODE}}";
 // (rather than trusting the original trailing dividers, which would go
 // missing whenever the section carrying them gets filtered out).
 export function filterRulesMarkdown(markdown: string, ctx: RulesContext): string {
-  const blocks = markdown.split(/\n(?=#{2,3}\s)/);
+  const blocks = markdown.split(/\n(?=#{1,3}\s)/);
   const kept: string[] = [];
   let sawTopLevel = false;
 
@@ -85,7 +86,7 @@ export function filterRulesMarkdown(markdown: string, ctx: RulesContext): string
     const visible = number ? (SECTION_VISIBILITY[number]?.(ctx) ?? true) : true;
     if (!visible) continue;
 
-    const isTopLevel = headingLine.startsWith("## ");
+    const isTopLevel = /^#{1,2}\s/.test(headingLine);
     const content = block.replace(/\n+---\s*$/, "").trim();
     if (isTopLevel) {
       if (sawTopLevel) kept.push("---");
