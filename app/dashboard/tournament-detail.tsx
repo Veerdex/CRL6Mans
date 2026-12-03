@@ -137,7 +137,7 @@ export async function TournamentDetailView({
     presetDef?.stageTypes.includes("double_elimination") ||
     false;
   const rulesContext = tournamentRulesContext(
-    { join_mode: t.join_mode, team_assignment: t.team_assignment, min_mmr_2v2: t.min_mmr_2v2, min_mmr_3v3: t.min_mmr_3v3 },
+    { join_mode: t.join_mode, team_assignment: t.team_assignment, min_mmr_2v2: t.min_mmr_2v2, min_mmr_3v3: t.min_mmr_3v3, team_size: t.team_size },
     hasPlayoffs
   );
   const stageStartsRaw = (t.stage_starts as Record<string, string> | null) ?? {};

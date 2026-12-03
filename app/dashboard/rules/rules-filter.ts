@@ -1,3 +1,5 @@
+import { normalizeTeamSize } from "@/app/lib/team-size";
+
 export type RulesContext = {
   scope: "season" | "tournament";
   joinMode?: "players" | "teams" | null;
@@ -5,10 +7,12 @@ export type RulesContext = {
   hasPlayoffs?: boolean;
   minMmr2v2?: number | null;
   minMmr3v3?: number | null;
+  teamSize: number;
 };
 
+// Seasons are always 3v3 (see app/lib/team-size.ts).
 export function seasonRulesContext(minMmr2v2: number | null, minMmr3v3: number | null): RulesContext {
-  return { scope: "season", minMmr2v2, minMmr3v3 };
+  return { scope: "season", minMmr2v2, minMmr3v3, teamSize: 3 };
 }
 
 export function tournamentRulesContext(
@@ -17,6 +21,7 @@ export function tournamentRulesContext(
     team_assignment: "snake_draft" | "auto_balance" | null;
     min_mmr_2v2: number | null;
     min_mmr_3v3: number | null;
+    team_size: number | null;
   },
   hasPlayoffs: boolean
 ): RulesContext {
@@ -31,6 +36,7 @@ export function tournamentRulesContext(
     hasPlayoffs,
     minMmr2v2: teamMode ? null : t.min_mmr_2v2,
     minMmr3v3: teamMode ? null : t.min_mmr_3v3,
+    teamSize: normalizeTeamSize(t.team_size),
   };
 }
 
@@ -59,6 +65,7 @@ const SECTION_VISIBILITY: Record<string, (ctx: RulesContext) => boolean> = {
 
 const HEADING_RE = /^(#{2,3})\s+(?:Section\s+)?(\d+(?:\.\d+)?)\b/;
 const MMR_NOTE_TOKEN = "{{MMR_NOTE}}";
+const GAMEMODE_TOKEN = "{{GAMEMODE}}";
 
 // Splits the document into blocks at every heading boundary, drops blocks
 // whose section number fails its visibility rule, then reassembles the
@@ -87,7 +94,7 @@ export function filterRulesMarkdown(markdown: string, ctx: RulesContext): string
     kept.push(content);
   }
 
-  let result = kept.join("\n\n");
+  let result = kept.join("\n\n").replaceAll(GAMEMODE_TOKEN, `${ctx.teamSize}v${ctx.teamSize}`);
 
   const subject = ctx.scope === "tournament" ? "This tournament" : "This season";
   if (ctx.minMmr2v2 || ctx.minMmr3v3) {

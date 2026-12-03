@@ -19,7 +19,7 @@ export default async function PublicRulesPage() {
       <div className="space-y-10 text-zinc-300">
         <h1 className="text-3xl font-bold text-white">Rules</h1>
         <EpicNotices variant="rules" />
-        <RulesEditorShell canEdit={false} markdown={markdown} displayMarkdown={displayMarkdown}>
+        <RulesEditorShell canEdit={false} markdown={displayMarkdown} displayMarkdown={displayMarkdown}>
           <RulesMarkdownBody />
         </RulesEditorShell>
       </div>
