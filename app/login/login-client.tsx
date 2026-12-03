@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState, useCallback } from "react";
 import { LeagueStatsButton, LeagueStatsDialog } from "./stats-modal";
-import { EpicNotices } from "@/app/lib/epic-notices-block";
+import { EPIC_MARKETING_NOTICES } from "@/app/lib/epic-notices";
 
 const VIDEO_ID = "NBFVztq7OlU";
 const IDLE_MS = 3000;  // mouse-still delay before the login card fades out
@@ -149,7 +149,7 @@ export function LoginClient({ error }: { error?: string }) {
   const showCard = cardVisible || statsOpen;
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-zinc-950">
+    <div className="min-h-screen flex flex-col items-center justify-center gap-5 pt-6 pb-16 bg-zinc-950">
       {/* YouTube background — plain iframe, no YT.Player wrapper */}
       <div
         style={{ position: "fixed", inset: 0, overflow: "hidden", zIndex: 0, pointerEvents: "none" }}
@@ -228,7 +228,14 @@ export function LoginClient({ error }: { error?: string }) {
           <a href="/terms" className="underline hover:text-zinc-300">Terms of Service</a> and{" "}
           <a href="/privacy" className="underline hover:text-zinc-300">Privacy Policy</a>.
         </p>
-        <EpicNotices variant="marketing" />
+      </div>
+
+      {/* Outside the card so it stays visible through the idle fade, which
+          Epic's "clearly visible" requirement rules out hiding. */}
+      <div className="relative z-[2] w-full max-w-md px-4 space-y-1 text-center text-[11px] leading-snug text-zinc-400 [text-shadow:0_1px_2px_rgb(0_0_0/0.8)]">
+        {EPIC_MARKETING_NOTICES.map((n) => (
+          <p key={n}>{n}</p>
+        ))}
       </div>
 
       {/* A sibling of the card, never a child: the card's backdrop-blur makes it
