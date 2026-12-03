@@ -7,9 +7,9 @@ export const LEGAL = {
   league: APP_NAME,
   // The person or entity legally responsible for the Service — not the league's
   // name, which is a brand rather than someone a player or sponsor can deal with.
-  operator: "[OPERATOR LEGAL NAME]",
-  contactEmail: "[CONTACT EMAIL]",
-  governingState: "[STATE]",
+  operator: "Benjamin Allen",
+  contactEmail: "bavanallen@gmail.com",
+  governingState: "Arizona",
   minimumAge: 18,
   termsEffective: "[EFFECTIVE DATE]",
   privacyEffective: "[EFFECTIVE DATE]",

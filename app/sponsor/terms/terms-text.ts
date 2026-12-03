@@ -2,7 +2,7 @@ import { LEGAL } from "@/app/lib/legal";
 import { SPONSOR_MONTHLY_PRICE } from "@/app/lib/sponsor-months";
 
 export const SPONSOR_TERMS_MARKDOWN = `
-These Sponsorship Terms are an agreement between the business applying to sponsor ("**you**") and **${LEGAL.operator}**, which runs ${LEGAL.league} ("**we**"). They apply alongside our [Terms of Service](/terms) and [Privacy Policy](/privacy).
+These Sponsorship Terms are an agreement between the business applying to sponsor ("**you**") and **${LEGAL.operator}**, who runs ${LEGAL.league} ("**we**"). They apply alongside our [Terms of Service](/terms) and [Privacy Policy](/privacy).
 
 ## 1. What a sponsorship is
 - A sponsorship covers **one calendar month**. Each month has at most one sponsor. You may apply for several months, including consecutive ones.
