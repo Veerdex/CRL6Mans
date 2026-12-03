@@ -15,7 +15,7 @@ export type TierSection = { tier: string; rank: number; patrons: Patron[] };
 // Ranks past the third reuse the last treatment rather than shrinking forever.
 const TIERS = [
   { accent: "#605ef0", avatarPx: 40, gap: "gap-x-8 gap-y-4", text: "text-xl font-semibold text-white", dots: false },
-  { accent: "#a855f7", avatarPx: 24, gap: "gap-x-5 gap-y-2.5", text: "text-base text-zinc-200", dots: false },
+  { accent: "#a855f7", avatarPx: 30, gap: "gap-x-6 gap-y-3", text: "text-lg font-medium text-zinc-100", dots: false },
   { accent: "#a1a1aa", avatarPx: 0, gap: "gap-y-1", text: "text-sm text-zinc-400", dots: true },
 ];
 
