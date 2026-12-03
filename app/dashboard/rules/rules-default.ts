@@ -2,8 +2,8 @@ export const DEFAULT_RULES_MARKDOWN = `# Section 1 — Basic Information
 
 |  |  |
 |---|---|
-| **Default Server** | US West (Central requires all 6 players + admin approval) |
-| **Gamemode** | 3v3 |
+| **Default Server** | US West |
+| **Gamemode** | Soccar — 3v3 for seasons; a tournament's size (1v1, 2v2 or 3v3) is on its Format tab |
 | **Allowed Maps** | Any standard map |
 
 Match count, best-of length, and the season schedule vary by tournament — see that tournament's Format tab. Every time on the site is shown in your own local timezone.
