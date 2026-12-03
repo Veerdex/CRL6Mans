@@ -55,12 +55,9 @@ export async function submitSponsorApplication(form: FormData): Promise<ApplyRes
     return { ok: false, message: `Pick at most ${SPONSOR_MAX_MONTHS_PER_APPLICATION} months per application.` };
   if (months.some((m) => !isMonthKey(m) || !open.has(m))) return { ok: false, message: "One of the months picked can't be booked." };
 
-  let monthlyAmount: number | null = null;
-  if (months.length > 0) {
-    monthlyAmount = Number(text(form, "monthly_amount", 10));
-    if (!Number.isInteger(monthlyAmount) || monthlyAmount < SPONSOR_MIN_MONTHLY || monthlyAmount > SPONSOR_MAX_MONTHLY)
-      return { ok: false, message: `The monthly amount must be a whole number of dollars from $${SPONSOR_MIN_MONTHLY} to $${SPONSOR_MAX_MONTHLY}.` };
-  }
+  const monthlyAmount = Number(text(form, "monthly_amount", 10));
+  if (!Number.isInteger(monthlyAmount) || monthlyAmount < SPONSOR_MIN_MONTHLY || monthlyAmount > SPONSOR_MAX_MONTHLY)
+    return { ok: false, message: `The monthly amount must be a whole number of dollars from $${SPONSOR_MIN_MONTHLY} to $${SPONSOR_MAX_MONTHLY}.` };
 
   if (form.get("agree") !== "on") return { ok: false, message: "You need to accept the Sponsorship Terms." };
 

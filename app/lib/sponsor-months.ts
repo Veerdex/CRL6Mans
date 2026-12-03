@@ -19,9 +19,9 @@ export function monthKey(year: number, monthIndex: number): string {
 // The Summer League holds the event runtime from May through August, so no
 // monthly tournament can run then. Those months are sold only as the season
 // package, which approval books as these four months
-// (scripts/sponsor-summer-league-migration.sql mirrors the range).
+// (scripts/sponsor-summer-league-migration.sql mirrors the range). The season
+// is priced like the monthly tournaments: the chosen amount, for each month.
 export const SUMMER_LEAGUE_MONTHS = [4, 5, 6, 7]; // month indexes: May–August
-export const SUMMER_LEAGUE_PRICE = 500;
 
 /** The months an applicant may pick: next month onward, so there is time to set the event up. */
 export function bookableMonths(now: Date, count = SPONSOR_MONTHS_AHEAD): string[] {
@@ -30,7 +30,7 @@ export function bookableMonths(now: Date, count = SPONSOR_MONTHS_AHEAD): string[
     .map((d) => monthKey(d.getUTCFullYear(), d.getUTCMonth()));
 }
 
-/** The next Summer League that hasn't started, so there is time to brand it. */
+/** Applications for a season close on May 1, when it starts; after that the next year's is offered. */
 export function nextSummerLeagueYear(now: Date): number {
   return now.getUTCMonth() < SUMMER_LEAGUE_MONTHS[0] ? now.getUTCFullYear() : now.getUTCFullYear() + 1;
 }

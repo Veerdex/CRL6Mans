@@ -7,7 +7,7 @@ import {
   SPONSOR_MAX_MONTHLY,
   SPONSOR_MAX_MONTHS_PER_APPLICATION,
   SPONSOR_MIN_MONTHLY,
-  SUMMER_LEAGUE_PRICE,
+  SUMMER_LEAGUE_MONTHS,
 } from "@/app/lib/sponsor-months";
 
 type MonthOption = { key: string; label: string; booked: boolean };
@@ -46,6 +46,7 @@ export function SponsorApplicationForm({ months, summer }: { months: MonthOption
   const [picked, setPicked] = useState<string[]>([]);
   const [summerPicked, setSummerPicked] = useState(false);
   const [amount, setAmount] = useState(String(SPONSOR_MIN_MONTHLY));
+  const totalMonths = picked.length + (summerPicked ? SUMMER_LEAGUE_MONTHS.length : 0);
   const amountValue = Number(amount);
   const amountOk = Number.isInteger(amountValue) && amountValue >= SPONSOR_MIN_MONTHLY && amountValue <= SPONSOR_MAX_MONTHLY;
   const [brandColor, setBrandColor] = useState("");
@@ -240,9 +241,11 @@ export function SponsorApplicationForm({ months, summer }: { months: MonthOption
             className="mt-0.5 accent-orange-500"
           />
           <span>
-            <span className="font-semibold">Summer League {summer.year}</span> · May–August · ${SUMMER_LEAGUE_PRICE}
+            <span className="font-semibold">Summer League {summer.year}</span> · May–August
             <span className="block text-xs text-zinc-500">
-              {summer.booked ? "Already sponsored." : "The whole season, with all of it going into the prize pool."}
+              {summer.booked
+                ? "Already sponsored."
+                : `The whole season: your amount per month for each of its ${SUMMER_LEAGUE_MONTHS.length} months goes into its prize pool.`}
             </span>
           </span>
         </label>
@@ -285,7 +288,7 @@ export function SponsorApplicationForm({ months, summer }: { months: MonthOption
             Up to {SPONSOR_MAX_MONTHS_PER_APPLICATION} months per application. Optional if you picked the Summer League.
           </p>
         </div>
-        {picked.length > 0 && (
+        {totalMonths > 0 && (
         <Field
           label="Prize pool per month"
           required
@@ -307,9 +310,9 @@ export function SponsorApplicationForm({ months, summer }: { months: MonthOption
                 className={`${input} pl-7`}
               />
             </div>
-            {amountOk && picked.length > 0 && (
+            {amountOk && (
               <span className="text-sm text-zinc-400">
-                {picked.length} {picked.length === 1 ? "month" : "months"} · <span className="text-white">${amountValue * picked.length}</span>{" "}
+                {totalMonths} {totalMonths === 1 ? "month" : "months"} · <span className="text-white">${amountValue * totalMonths}</span>{" "}
                 total
               </span>
             )}

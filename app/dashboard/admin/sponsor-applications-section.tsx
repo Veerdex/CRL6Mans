@@ -3,7 +3,7 @@ import { decrypt } from "@/app/lib/session";
 import { isDirectorVerified } from "@/app/lib/players";
 import { supabaseAdmin } from "@/app/lib/supabase";
 import { formatPromoDescription } from "@/app/lib/sponsor-promo";
-import { monthLabel, summerLeagueMonthKeys, SUMMER_LEAGUE_PRICE } from "@/app/lib/sponsor-months";
+import { monthLabel, summerLeagueMonthKeys } from "@/app/lib/sponsor-months";
 import { AdminSubSection } from "./admin-sub-section";
 import { ApplicationReviewButtons } from "./sponsor-application-review";
 import { SponsorContactLines } from "./sponsor-contact";
@@ -23,7 +23,7 @@ type Application = {
   banner_url: string | null;
   brand_color: string | null;
   months: string[];
-  monthly_amount: number | null;
+  monthly_amount: number;
   summer_league_year: number | null;
   tournament_name: string | null;
   notes: string | null;
@@ -137,10 +137,13 @@ function ApplicationCard({ app, booked }: { app: Application; booked: Set<string
             <span className={summerClash ? "text-red-400" : ""}>
               {app.summer_league_year} (May–August){summerClash && " (booked)"}
             </span>
-            <span className="text-zinc-500"> · ${SUMMER_LEAGUE_PRICE}</span>
+            <span className="text-zinc-500">
+              {" "}
+              · ${app.monthly_amount}/month, ${app.monthly_amount * summerMonths.length} total
+            </span>
           </Item>
         )}
-        {app.months.length > 0 && app.monthly_amount !== null && (
+        {app.months.length > 0 && (
           <Item label="Months">
             {app.months.map((m) => (
               <span key={m} className={`mr-2 ${booked.has(m) ? "text-red-400" : ""}`}>

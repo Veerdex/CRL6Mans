@@ -10,7 +10,6 @@ import {
   nextSummerLeagueYear,
   SPONSOR_MIN_MONTHLY,
   summerLeagueMonthKeys,
-  SUMMER_LEAGUE_PRICE,
 } from "@/app/lib/sponsor-months";
 import { SponsorApplicationForm } from "./application-form";
 import { ActivityChart } from "./activity-chart";
@@ -51,7 +50,7 @@ export default async function SponsorPage() {
           From <strong className="text-white">${SPONSOR_MIN_MONTHLY} a month</strong>, {APP_NAME}{" "}
           runs a tournament under your name. You choose the amount, and all of it goes into that tournament&apos;s prize pool, so your money goes
           to the players competing in your event. Or sponsor the whole{" "}
-          <strong className="text-white">Summer League</strong>, our flagship season, for ${fmt(SUMMER_LEAGUE_PRICE)}.
+          <strong className="text-white">Summer League</strong>, our flagship season, May through August.
         </p>
       </header>
 
@@ -91,8 +90,9 @@ export default async function SponsorPage() {
         <div className="relative z-10 rounded-xl border border-orange-500/40 bg-zinc-900 p-5 space-y-3">
           <p className="leading-relaxed">
             Our flagship event, held every summer from <strong className="text-white">May through August</strong>. One
-            sponsor puts their name on the whole season for <strong className="text-white">${fmt(SUMMER_LEAGUE_PRICE)}</strong>,
-            and all of it goes into the season&apos;s prize pool.
+            sponsor puts their name on the whole season. As with the monthly tournaments, you choose the amount per month, from{" "}
+            <strong className="text-white">${SPONSOR_MIN_MONTHLY}</strong>, for each of the four months, and all of it goes into the
+            season&apos;s prize pool. Last summer&apos;s prize pool was $500.
           </p>
           <ul className="list-disc pl-5 space-y-1.5 text-sm">
             <li>A drafted 3v3 season. Last summer, 32 teams took part.</li>
@@ -104,7 +104,10 @@ export default async function SponsorPage() {
               everything listed under What you get.
             </li>
           </ul>
-          <p className="text-sm text-zinc-500">One sponsor per season. Choose it in the application below.</p>
+          <p className="text-sm text-zinc-500">
+            One sponsor per season. Applications for the {summerOption.year} season close on May 1, {summerOption.year}, when it
+            begins. Choose it in the application below.
+</p>
         </div>
       </section>
 

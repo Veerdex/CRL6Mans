@@ -2,21 +2,14 @@
 -- An application carries the season's year; approval books its four months, so
 -- the unique month constraint keeps it to one sponsor per season and the public
 -- sponsor surfaces show that sponsor for the whole season.
--- monthly_amount is only meaningful when regular months are picked.
+-- The season is priced like the monthly tournaments: monthly_amount applies to
+-- each of its four months as well as to any regular months picked.
 
 alter table sponsor_applications add column if not exists summer_league_year integer;
 
-alter table sponsor_applications alter column monthly_amount drop not null;
-alter table sponsor_applications drop constraint if exists sponsor_applications_monthly_amount_check;
-alter table sponsor_applications add constraint sponsor_applications_monthly_amount_check
-  check (monthly_amount is null or monthly_amount between 50 and 5000);
-
 alter table sponsor_applications drop constraint if exists sponsor_applications_has_booking_check;
 alter table sponsor_applications add constraint sponsor_applications_has_booking_check
-  check (
-    (cardinality(months) > 0 and monthly_amount is not null)
-    or (cardinality(months) = 0 and monthly_amount is null and summer_league_year is not null)
-  );
+  check (cardinality(months) > 0 or summer_league_year is not null);
 
 create or replace function public.approve_sponsor_application(p_application_id uuid, p_reviewer text, p_invite_token text)
  returns jsonb
