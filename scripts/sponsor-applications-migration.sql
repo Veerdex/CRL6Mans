@@ -44,3 +44,7 @@ create table if not exists sponsor_bookings (
 
 alter table sponsor_applications enable row level security;
 alter table sponsor_bookings enable row level security;
+
+-- Optional promo code, copied onto sponsors.promo_code / promo_description on approval.
+alter table sponsor_applications add column if not exists promo_code text;
+alter table sponsor_applications add column if not exists promo_description text;

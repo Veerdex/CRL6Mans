@@ -36,6 +36,7 @@ function Field({ label, hint, required, children }: { label: string; hint?: stri
 export function SponsorApplicationForm({ months }: { months: MonthOption[] }) {
   const [picked, setPicked] = useState<string[]>([]);
   const [brandColor, setBrandColor] = useState("");
+  const [promoCode, setPromoCode] = useState("");
   const [bannerWarning, setBannerWarning] = useState<string | null>(null);
 
   // Advice only: an admin crops whatever arrives, so an off-shape banner still submits.
@@ -116,7 +117,34 @@ export function SponsorApplicationForm({ months }: { months: MonthOption[] }) {
         </Field>
       </Section>
 
-      <Section n={3} title="Assets">
+      <Section n={3} title="Promo code (optional)">
+        <p className="text-sm text-zinc-400">
+          Offer players a discount. It&apos;s shown on your Sponsors page card with a one-click copy button.
+        </p>
+        <Field label="Code" hint="Letters, numbers, dashes and underscores.">
+          <input
+            name="promo_code"
+            value={promoCode}
+            onChange={(e) => setPromoCode(e.target.value)}
+            maxLength={40}
+            pattern="[A-Za-z0-9_\-]+"
+            title="Letters, numbers, dashes and underscores only"
+            placeholder="CRLWEST15"
+            className={`${input} font-mono`}
+          />
+        </Field>
+        <Field label="What it gets players" required={!!promoCode.trim()}>
+          <input
+            name="promo_description"
+            maxLength={200}
+            required={!!promoCode.trim()}
+            placeholder="15% off your first order"
+            className={input}
+          />
+        </Field>
+      </Section>
+
+      <Section n={4} title="Assets">
         <Field label="Logo" required hint="Any shape: it is shown as it is, never cropped. A PNG with a transparent background looks best on our dark pages. At least 200 pixels tall; PNG, JPG or WebP, up to 2 MB.">
           <input name="logo" type="file" required accept="image/png,image/jpeg,image/webp" className="block text-sm text-zinc-400 file:mr-3 file:rounded-md file:border-0 file:bg-zinc-800 file:px-3 file:py-1.5 file:text-zinc-200" />
         </Field>
@@ -165,7 +193,7 @@ export function SponsorApplicationForm({ months }: { months: MonthOption[] }) {
         </div>
       </Section>
 
-      <Section n={4} title="Tournament">
+      <Section n={5} title="Tournament">
         <div className="space-y-2">
           <p className="text-sm text-zinc-300">
             Months to sponsor<span className="text-orange-400"> *</span>
@@ -214,7 +242,7 @@ export function SponsorApplicationForm({ months }: { months: MonthOption[] }) {
         </Field>
       </Section>
 
-      <Section n={5} title="Agreement">
+      <Section n={6} title="Agreement">
         <label className="flex items-start gap-3 text-sm text-zinc-300">
           <input type="checkbox" name="agree" required className="mt-1 accent-indigo-500" />
           <span>

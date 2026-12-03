@@ -62,6 +62,8 @@ export async function submitSponsorApplication(form: FormData): Promise<ApplyRes
   const brandColorRaw = text(form, "brand_color", 7);
   const tournamentName = text(form, "tournament_name", 80) || null;
   const notes = text(form, "notes", 1000) || null;
+  const promoCode = text(form, "promo_code", 40) || null;
+  const promoDescription = promoCode ? text(form, "promo_description", 200) || null : null;
 
   if (!businessName) return { ok: false, message: "Enter your business name." };
   if (!description) return { ok: false, message: "Tell us a little about your business." };
@@ -70,6 +72,10 @@ export async function submitSponsorApplication(form: FormData): Promise<ApplyRes
   const website = websiteRaw ? httpUrl(websiteRaw) : null;
   if (websiteRaw && !website) return { ok: false, message: "The website must be a valid web address." };
   const brandColor = /^#[0-9a-fA-F]{6}$/.test(brandColorRaw) ? brandColorRaw.toLowerCase() : null;
+  // Shown with a copy button, so a code a player can't type as written is no use to them.
+  if (promoCode && !/^[A-Za-z0-9_-]+$/.test(promoCode))
+    return { ok: false, message: "The promo code can only use letters, numbers, dashes and underscores." };
+  if (promoCode && !promoDescription) return { ok: false, message: "Say what the promo code gets players." };
 
   const open = new Set(bookableMonths(new Date()));
   const months = [...new Set(form.getAll("months").filter((m): m is string => typeof m === "string"))].sort();
@@ -127,6 +133,8 @@ export async function submitSponsorApplication(form: FormData): Promise<ApplyRes
     months,
     tournament_name: tournamentName,
     notes,
+    promo_code: promoCode,
+    promo_description: promoDescription,
     agreed_at: new Date().toISOString(),
   });
   if (error) {
