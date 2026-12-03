@@ -13,6 +13,7 @@ import { SponsorLogo } from "@/app/lib/sponsor-logo";
 import { SponsorClickTarget } from "@/app/lib/sponsor-click-target";
 import { PromoCopyButton } from "@/app/dashboard/sponsors/promo-copy-button";
 import { SponsorTrack } from "@/app/lib/sponsor-track";
+import { TournamentTrack, trackTournamentClick } from "@/app/lib/tournament-track";
 import type { PublicSponsor } from "@/app/lib/sponsors-public";
 import { formatPromoDescription } from "@/app/lib/sponsor-promo";
 
@@ -96,9 +97,16 @@ export function TournamentJoinCard({
     });
   };
 
+  const open = () => {
+    if (!linkHref) return;
+    trackTournamentClick(id, "home_card");
+    router.push(linkHref);
+  };
+
   return (
+    <TournamentTrack tournamentId={id} placement="home_card" clicks={false} views={!!linkHref}>
     <div
-      onClick={linkHref ? () => router.push(linkHref) : undefined}
+      onClick={linkHref ? open : undefined}
       className={`relative aspect-video overflow-hidden rounded-xl border transition-all duration-200 ${linkHref ? "cursor-pointer hover:shadow-[0_10px_28px_-8px_rgba(232,138,36,0.4)]" : ""} ${
         backgroundUrl ? "" : "bg-zinc-900"
       } ${
@@ -164,7 +172,11 @@ export function TournamentJoinCard({
           {teamSize}v{teamSize}
         </span>
         <button
-          onClick={(e) => { e.stopPropagation(); toggle(); }}
+          onClick={(e) => {
+            e.stopPropagation();
+            if (!joined) trackTournamentClick(id, "join_button");
+            toggle();
+          }}
           disabled={isPending}
           className={`px-4 py-2 rounded-lg text-[21px] font-semibold transition-colors ${
             joined ? "bg-red-700 hover:bg-red-600 text-white" : "bg-emerald-600 hover:bg-emerald-500 text-white"
@@ -217,5 +229,6 @@ export function TournamentJoinCard({
       <RegisterPromptModal open={registerPrompt} onClose={() => setRegisterPrompt(false)} />
       </div>
     </div>
+    </TournamentTrack>
   );
 }

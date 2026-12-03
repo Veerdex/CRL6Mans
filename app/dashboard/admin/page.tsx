@@ -17,6 +17,7 @@ import { InsightsChart, type InsightsPoint } from "./insights-chart";
 import { FormatEditor, type SeasonFormatConfig } from "../season/format-editor";
 import { AdminSubSection } from "./admin-sub-section";
 import { SponsorEngagementSection } from "./sponsor-engagement-section";
+import { TournamentEngagementSection } from "./tournament-engagement-section";
 import { SponsorApplicationsSection } from "./sponsor-applications-section";
 import { ACCESS_RANK } from "./access-levels";
 import { AdminTabsProvider, AdminSidebar, AdminSection, type SidebarSection } from "./admin-tabs";
@@ -1182,6 +1183,7 @@ export default async function AdminPage() {
         { id: "insights", label: "Insights", level: "moderator" },
         { id: "event-overview", label: "Event Overview", level: "moderator" },
         { id: "tab-visits", label: "Tab Visits", level: "moderator" },
+        { id: "tournament-clicks", label: "Tournament Clicks", level: "moderator" },
         { id: "patrons", label: "Patrons", level: "moderator" },
         { id: "patreon-tiers", label: "Tiers & Benefits", level: "director" },
         { id: "patreon-overrides", label: "Tier Overrides", level: "director" },
@@ -1781,6 +1783,7 @@ export default async function AdminPage() {
           sponsorNameById={new Map(sponsorOptions.map((s) => [s.id, s.name]))}
         />
         <TabVisitsSection />
+        <TournamentEngagementSection />
         <PatreonAdminSection userIsDirector={userIsDirector} />
         {userIsDirector && <PatreonTiersAdminSection />}
         {userIsDirector && <PatreonOverrideAdminSection />}

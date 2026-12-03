@@ -22,6 +22,7 @@ import type { PublicSponsor } from "@/app/lib/sponsors-public";
 import { formatPromoDescription } from "@/app/lib/sponsor-promo";
 import { ModalShell, TEAM_MMR_DESCRIPTION } from "./mmr-confirm-panel";
 import { MmrConfirmModal } from "./mmr-confirm-modal";
+import { TournamentTrack, trackTournamentClick } from "@/app/lib/tournament-track";
 
 export function TeamSignupPanel({
   view,
@@ -95,9 +96,16 @@ export function TeamSignupPanel({
       flash(res.error ?? res.message, !res.error);
     });
 
+  const open = () => {
+    if (!linkHref) return;
+    trackTournamentClick(tournamentId, "home_card");
+    router.push(linkHref);
+  };
+
   return (
+    <TournamentTrack tournamentId={tournamentId} placement="home_card" clicks={false} views={!!linkHref}>
     <div
-      onClick={linkHref ? () => router.push(linkHref) : undefined}
+      onClick={linkHref ? open : undefined}
       className={`relative aspect-video overflow-hidden border rounded-xl transition-all duration-200 ${
         backgroundUrl ? "border-indigo-800/40" : "bg-gradient-to-tr from-[#744512] to-[#1c1b56] border-indigo-800/40"
       } ${
@@ -158,7 +166,7 @@ export function TeamSignupPanel({
             stop its own. */}
         {!myTeam && registrationOpen && (
           <button
-            onClick={(e) => { e.stopPropagation(); startJoin(); }}
+            onClick={(e) => { e.stopPropagation(); trackTournamentClick(tournamentId, "join_button"); startJoin(); }}
             disabled={isPending}
             className="px-4 py-2 rounded-lg text-[21px] font-semibold transition-colors bg-emerald-600 hover:bg-emerald-500 text-white"
           >
@@ -299,6 +307,7 @@ export function TeamSignupPanel({
       )}
       </div>
     </div>
+    </TournamentTrack>
   );
 }
 

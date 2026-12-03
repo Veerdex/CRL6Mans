@@ -18,6 +18,7 @@ import { EpicNotices } from "@/app/lib/epic-notices-block";
 import { cropStyle, type MediaCrop } from "@/app/lib/media-crop";
 import { SponsorLogo } from "@/app/lib/sponsor-logo";
 import { SponsorTrack } from "@/app/lib/sponsor-track";
+import { TournamentTrack } from "@/app/lib/tournament-track";
 import { buildTimeline, buildStageStarts } from "@/app/lib/tournament-timeline";
 import { stageEmblem } from "@/app/lib/format-emblems";
 import { displayRatingFromRow, initialTeamRating } from "@/app/lib/rating";
@@ -213,10 +214,11 @@ export async function TournamentDetailView({
         </div>
       </div>
 
+      <TournamentTrack tournamentId={tournamentId} placement="event_tabs" clicks={false}>
       <div className="flex flex-wrap gap-1 border-b border-zinc-800">
         {TABS.filter((tb) => tb.id !== "sponsor" || sponsor).map((tb) => (
+          <TournamentTrack key={tb.id} tournamentId={tournamentId} placement="event_tabs" linkLabel={tb.id} views={false}>
           <Link
-            key={tb.id}
             href={`/dashboard?tournament=${tournamentId}&tab=${tb.id}`}
             prefetch
             className={`px-3 py-2 text-sm font-medium border-b-2 -mb-px whitespace-nowrap transition-colors ${
@@ -225,8 +227,10 @@ export async function TournamentDetailView({
           >
             {tb.id === "draft" && t.join_mode === "teams" ? "Teams" : tb.label}
           </Link>
+          </TournamentTrack>
         ))}
       </div>
+      </TournamentTrack>
 
       {tab === "overview" && (
         <div className="space-y-4">

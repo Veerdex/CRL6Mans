@@ -27,6 +27,7 @@ import { cropStyle } from "@/app/lib/media-crop";
 import { SponsorLogo } from "@/app/lib/sponsor-logo";
 import { SponsorClickTarget } from "@/app/lib/sponsor-click-target";
 import { SponsorTrack } from "@/app/lib/sponsor-track";
+import { TournamentTrack } from "@/app/lib/tournament-track";
 import { buildTimeline, nextTimelineEvent, projectedTeamCount, projectedEndIso, type TimelineItem } from "@/app/lib/tournament-timeline";
 import type { SeasonFormatConfig } from "@/app/dashboard/season/format-constants";
 import { TournamentDetailView } from "./tournament-detail";
@@ -656,6 +657,7 @@ function EventCard({
   const backgroundUrl = sponsor?.background_image_url ?? design?.background_image_url ?? null;
   const backgroundCrop = sponsor?.content_crop?.background ?? design?.content_crop?.background;
   return (
+    <TournamentTrack tournamentId={tournamentId} placement="home_card">
     <Link
       href={href}
       className={`relative aspect-video overflow-hidden border border-zinc-800 rounded-xl transition-all duration-200 hover:-translate-y-1 hover:border-amber-500/50 hover:shadow-[0_10px_28px_-8px_rgba(232,138,36,0.4)] cursor-pointer block ${backgroundUrl ? "" : "bg-zinc-900"}`}
@@ -715,6 +717,7 @@ function EventCard({
       </div>
       </div>
     </Link>
+    </TournamentTrack>
   );
 }
 
