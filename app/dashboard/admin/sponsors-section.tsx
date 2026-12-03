@@ -19,6 +19,8 @@ import {
   setNavTabOverride,
   setTabSponsor,
   setAllTabSponsors,
+  emailSponsorManageLink,
+  replaceSponsorManageLink,
 } from "./sponsor-actions";
 import { savePatreonUrl } from "./league-actions";
 import { MediaCropModal } from "./media-crop-modal";
@@ -177,6 +179,77 @@ function SponsorPreview({
           Code: <span className="text-white">{promoCode}</span>
         </p>
       )}
+    </div>
+  );
+}
+
+function SponsorManageLink({ sponsor }: { sponsor: Sponsor }) {
+  const [isPending, startTransition] = useTransition();
+  const [confirmReplace, setConfirmReplace] = useState(false);
+  const [message, setMessage] = useState<{ text: string; ok: boolean } | null>(null);
+  const url = sponsor.manage_url;
+  if (!url) return null;
+
+  const run = (action: () => Promise<{ ok?: boolean; error?: string }>, done: string) => {
+    setMessage(null);
+    startTransition(async () => {
+      const res = await action();
+      setMessage(res.error ? { text: res.error, ok: false } : { text: done, ok: true });
+    });
+  };
+
+  return (
+    <div className="space-y-2 rounded-lg border border-zinc-800 px-3 py-2">
+      <div>
+        <p className="text-xs font-medium text-white">Sponsor page</p>
+        <p className="text-xs text-zinc-500">
+          The sponsor&apos;s private link for seeing their details and requesting changes. No login needed, so anyone with it can send requests. Replace it if it leaks.
+        </p>
+      </div>
+      <div className="flex flex-wrap items-center gap-2">
+        <input
+          readOnly
+          value={url}
+          className="flex-1 min-w-[200px] bg-zinc-900 border border-zinc-700 rounded-lg px-3 py-1.5 text-xs text-zinc-400 font-mono"
+        />
+        <button
+          onClick={() => navigator.clipboard.writeText(url).then(() => setMessage({ text: "Copied.", ok: true }))}
+          className="text-xs px-3 py-1.5 rounded-lg border border-zinc-700 text-zinc-300 hover:bg-zinc-800 transition-colors"
+        >
+          Copy
+        </button>
+        {sponsor.application && (
+          <button
+            disabled={isPending}
+            onClick={() => run(() => emailSponsorManageLink(sponsor.id), `Emailed to ${sponsor.application!.contact_email}.`)}
+            className="text-xs px-3 py-1.5 rounded-lg border border-zinc-700 text-zinc-300 hover:bg-zinc-800 disabled:opacity-40 transition-colors"
+          >
+            Email to sponsor
+          </button>
+        )}
+        {confirmReplace ? (
+          <>
+            <button
+              disabled={isPending}
+              onClick={() => {
+                setConfirmReplace(false);
+                run(() => replaceSponsorManageLink(sponsor.id), "Replaced. The old link no longer works; send the sponsor the new one.");
+              }}
+              className="text-xs px-3 py-1.5 rounded-lg bg-red-600 text-white hover:bg-red-500 disabled:opacity-40"
+            >
+              Replace link
+            </button>
+            <button onClick={() => setConfirmReplace(false)} className="text-xs text-zinc-400 hover:text-white">
+              Cancel
+            </button>
+          </>
+        ) : (
+          <button onClick={() => setConfirmReplace(true)} className="text-xs text-zinc-500 hover:text-zinc-300">
+            New link
+          </button>
+        )}
+      </div>
+      {message && <p className={`text-xs ${message.ok ? "text-emerald-400" : "text-red-400"}`}>{message.text}</p>}
     </div>
   );
 }
@@ -480,6 +553,9 @@ function SponsorCard({ sponsor, themes }: { sponsor: Sponsor; themes: Theme[] })
 
       {(sponsor.application || sponsor.bookings.length > 0) && <SponsorApplicationInfo sponsor={sponsor} />}
 
+      <SponsorManageLink sponsor={sponsor} />
+
+      <p className="text-xs text-zinc-500">Guest login invite: lets someone sign in to the site as this sponsor.</p>
       <div className="flex flex-wrap items-center gap-2">
         <input
           readOnly

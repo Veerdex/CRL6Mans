@@ -59,7 +59,7 @@ export async function SponsorApplicationsSection() {
       tabId="applications"
       title="Applications"
       notification={pendingApps.length || undefined}
-      description="Applications from the public sponsor form. Approving one creates its sponsor and books its months so no one else can pick them. Reply to the applicant by email with an invoice. The sponsor is shown to players automatically during each month that is marked paid. Rejecting one deletes its uploaded images."
+      description="Applications from the public sponsor form. Approving one creates its sponsor, books its months so no one else can pick them, and emails the applicant their private sponsor page link (if that fails, copy it from their card in Sponsors). Reply to the applicant by email with an invoice. The sponsor is shown to players automatically during each month that is marked paid. Rejecting one deletes its uploaded images."
     >
       <div className="space-y-6">
         {pendingApps.length === 0 ? (

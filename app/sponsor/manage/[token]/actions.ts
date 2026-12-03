@@ -1,34 +1,27 @@
 "use server";
 
-import { cookies } from "next/headers";
-import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
-import { decrypt } from "@/app/lib/session";
 import { supabaseAdmin } from "@/app/lib/supabase";
 import { pushToAdmins } from "@/app/lib/push";
 import { deleteBlobs } from "@/app/lib/blob-cleanup";
-import { sponsorDetails, sponsorIdForLogin } from "@/app/lib/sponsor-change-server";
+import { sponsorDetails, sponsorIdForToken } from "@/app/lib/sponsor-change-server";
 import { readSponsorChanges, type SponsorChangeField, type SponsorChanges } from "@/app/lib/sponsor-change-request";
 import { formText, httpUrl, isEmail, promoProblem, readSponsorImage, uploadSponsorImage } from "@/app/lib/sponsor-validation";
 
 type Result = { ok: true } | { ok: false; error: string };
 
-async function currentSponsor() {
-  const session = await decrypt((await cookies()).get("session")?.value);
-  if (!session?.userId) redirect("/login");
-  return sponsorIdForLogin(session.userId);
-}
+const LINK_GONE = "This sponsor link is no longer valid. Ask league staff for a new one.";
 
-export async function submitSponsorChangeRequest(form: FormData): Promise<Result> {
-  const who = await currentSponsor();
-  if (!who) return { ok: false, error: "Only a sponsor's own login can request changes." };
-  const details = await sponsorDetails(who.sponsorId);
+export async function submitSponsorChangeRequest(token: string, form: FormData): Promise<Result> {
+  const sponsorId = await sponsorIdForToken(token);
+  if (!sponsorId) return { ok: false, error: LINK_GONE };
+  const details = await sponsorDetails(sponsorId);
   if (!details) return { ok: false, error: "Your sponsorship couldn't be found." };
 
   const { count: waiting } = await supabaseAdmin
     .from("sponsor_change_requests")
     .select("id", { count: "exact", head: true })
-    .eq("sponsor_id", who.sponsorId)
+    .eq("sponsor_id", sponsorId)
     .eq("status", "pending");
   if ((waiting ?? 0) > 0) return { ok: false, error: "You already have a request waiting for review. Withdraw it to send a new one." };
 
@@ -86,8 +79,7 @@ export async function submitSponsorChangeRequest(form: FormData): Promise<Result
   if (removeBanner) changes.banner_url = null;
 
   const { error } = await supabaseAdmin.from("sponsor_change_requests").insert({
-    sponsor_id: who.sponsorId,
-    requested_by: who.accountId,
+    sponsor_id: sponsorId,
     changes,
     note,
   });
@@ -112,19 +104,19 @@ export async function submitSponsorChangeRequest(form: FormData): Promise<Result
     "sponsor_applications"
   ).catch(() => {});
 
-  revalidatePath("/dashboard/settings");
+  revalidatePath(`/sponsor/manage/${token}`);
   revalidatePath("/dashboard/admin");
   return { ok: true };
 }
 
-export async function withdrawSponsorChangeRequest(): Promise<Result> {
-  const who = await currentSponsor();
-  if (!who) return { ok: false, error: "Only a sponsor's own login can do that." };
+export async function withdrawSponsorChangeRequest(token: string): Promise<Result> {
+  const sponsorId = await sponsorIdForToken(token);
+  if (!sponsorId) return { ok: false, error: LINK_GONE };
 
   const { data, error } = await supabaseAdmin
     .from("sponsor_change_requests")
     .update({ status: "withdrawn" })
-    .eq("sponsor_id", who.sponsorId)
+    .eq("sponsor_id", sponsorId)
     .eq("status", "pending")
     .select("changes");
   if (error) return { ok: false, error: "Your request couldn't be withdrawn. Please try again." };
@@ -133,7 +125,7 @@ export async function withdrawSponsorChangeRequest(): Promise<Result> {
   const changes = readSponsorChanges(data[0].changes);
   await deleteBlobs([changes.logo_url, changes.banner_url]);
 
-  revalidatePath("/dashboard/settings");
+  revalidatePath(`/sponsor/manage/${token}`);
   revalidatePath("/dashboard/admin");
   return { ok: true };
 }

@@ -9,11 +9,13 @@ export function ApplicationReviewButtons({ applicationId, blocked }: { applicati
   const [error, setError] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
 
-  const run = (action: () => Promise<{ ok: true } | { ok: false; error: string }>) => {
+  const run = (action: () => Promise<{ ok: true; emailed?: boolean } | { ok: false; error: string }>) => {
     setError(null);
     startTransition(async () => {
       const res = await action();
       if (!res.ok) setError(res.error);
+      else if (res.emailed === false)
+        window.alert("Approved, but the sponsor link email couldn't be sent. Copy the sponsor link from their card in Sponsors and send it yourself.");
     });
   };
 

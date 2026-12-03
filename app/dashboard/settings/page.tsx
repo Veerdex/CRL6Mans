@@ -17,35 +17,6 @@ import { normalizeGlintColors } from "@/app/lib/name-glint";
 import { benefitEnabled, benefitsForTier, getBenefitsByTier, type BenefitPrefRow } from "@/app/lib/patreon-entitlements";
 import { getSettingsTabTheme } from "@/app/lib/sponsors-public";
 import { fantasyTradesEnabled } from "@/app/lib/fantasy-trades-server";
-import { sponsorDetails, sponsorIdForLogin } from "@/app/lib/sponsor-change-server";
-import { readSponsorChanges } from "@/app/lib/sponsor-change-request";
-import { SponsorChangeTable } from "@/app/lib/sponsor-change-display";
-import { SponsorChangeCard, type SponsorChangeCardRequest } from "./sponsor-change-card";
-
-async function loadSponsorCard(discordId: string) {
-  const who = await sponsorIdForLogin(discordId);
-  if (!who) return null;
-  const [details, { data: latestRows }] = await Promise.all([
-    sponsorDetails(who.sponsorId),
-    supabaseAdmin
-      .from("sponsor_change_requests")
-      .select("status, changes, reject_reason, created_at")
-      .eq("sponsor_id", who.sponsorId)
-      .order("created_at", { ascending: false })
-      .limit(1),
-  ]);
-  if (!details) return null;
-  const row = latestRows?.[0];
-  const latest: SponsorChangeCardRequest | null = row
-    ? {
-        status: row.status as SponsorChangeCardRequest["status"],
-        rejectReason: (row.reject_reason as string | null) ?? null,
-        when: new Date(row.created_at as string).toLocaleDateString(),
-        table: <SponsorChangeTable changes={readSponsorChanges(row.changes)} />,
-      }
-    : null;
-  return <SponsorChangeCard values={details.values} hasContact={!!details.applicationId} latest={latest} />;
-}
 
 export default async function SettingsPage({
   searchParams,
@@ -181,15 +152,11 @@ export default async function SettingsPage({
     }
   }
 
-  const sponsorCard = isGuest ? await loadSponsorCard(session.userId) : null;
-
   return (
     <div className="p-4 sm:p-6 lg:p-8 max-w-xl mx-auto">
       <h1 className="text-2xl font-bold text-white mb-1">Settings</h1>
       <p className="text-zinc-400 text-sm mb-8">
-        {isGuest
-          ? "Your sponsorship details and display preferences."
-          : isApproved
+        {isApproved
           ? "MMR and substitute availability are applied instantly. Tracker URL changes require admin approval."
           : "Notifications, nickname, platform account claims, and MMR/tracker edits unlock once your registration is approved."}
       </p>
@@ -200,7 +167,6 @@ export default async function SettingsPage({
         <span className="text-sm font-semibold text-white">Help &amp; FAQ</span>
         <span className="text-zinc-500">↗</span>
       </Link>
-      {sponsorCard}
       {!isGuest && (
         <Link
           href="/dashboard/test-replay"

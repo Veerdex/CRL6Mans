@@ -3,13 +3,15 @@
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
-import { randomUUID } from "crypto";
+import { randomBytes, randomUUID } from "crypto";
 import { decrypt } from "@/app/lib/session";
 import { isDirectorVerified } from "@/app/lib/players";
 import { supabaseAdmin } from "@/app/lib/supabase";
 import { sponsorsOffSchedule } from "@/app/lib/sponsors-public";
 import { deleteBlobs, deleteDroppedBlobs } from "@/app/lib/blob-cleanup";
 import { readSponsorChanges } from "@/app/lib/sponsor-change-request";
+import { emailSponsorLink } from "@/app/lib/sponsor-link-email";
+import { sponsorManageUrl } from "@/app/lib/sponsor-email";
 import type { ContentCrop, CropKind, MediaCrop } from "@/app/lib/media-crop";
 import { NAV_TAB_OPTIONS, type NavTabOverrides, type NavTabVisibility } from "@/app/lib/nav-tabs";
 
@@ -37,6 +39,8 @@ export type Sponsor = {
   id: string;
   name: string;
   invite_token: string;
+  /** The sponsor's private page (/sponsor/manage/<token>). Null until the migration adds the column. */
+  manage_url: string | null;
   max_uses: number;
   status: "active" | "disabled";
   created_at: string;
@@ -87,14 +91,19 @@ export async function getSponsorsWithMembers(): Promise<Sponsor[]> {
     .in("sponsor_id", sponsors.map((s) => s.id));
 
   const sponsorIds = sponsors.map((s) => s.id);
-  const [{ data: applications }, { data: bookings }, offSchedule] = await Promise.all([
+  const [{ data: applications }, { data: bookings }, offSchedule, { data: manageTokens }] = await Promise.all([
     supabaseAdmin
       .from("sponsor_applications")
       .select("sponsor_id, contact_name, contact_email, contact_discord, website, tournament_name, brand_color, reviewed_at")
       .in("sponsor_id", sponsorIds),
     supabaseAdmin.from("sponsor_bookings").select("sponsor_id, month, paid").in("sponsor_id", sponsorIds).order("month"),
     sponsorsOffSchedule(),
+    // Its own query so the list still loads before the manage_token migration runs.
+    supabaseAdmin.from("sponsors").select("id, manage_token").in("id", sponsorIds),
   ]);
+  const manageUrlById = new Map(
+    (manageTokens ?? []).map((t) => [t.id as string, sponsorManageUrl(t.manage_token as string)])
+  );
   const applicationBySponsor = new Map((applications ?? []).map(({ sponsor_id, ...a }) => [sponsor_id as string, a]));
 
   const accountIds = (members ?? []).map((m) => m.account_id);
@@ -109,6 +118,7 @@ export async function getSponsorsWithMembers(): Promise<Sponsor[]> {
   return sponsors.map((s) => ({
     ...s,
     application: applicationBySponsor.get(s.id) ?? null,
+    manage_url: manageUrlById.get(s.id) ?? null,
     shownNow: s.status === "active" && !offSchedule.has(s.id),
     bookings: (bookings ?? []).filter((b) => b.sponsor_id === s.id).map((b) => ({ month: b.month, paid: b.paid })),
     members: (members ?? [])
@@ -243,6 +253,34 @@ export async function updateContentCrop(
   revalidatePath("/dashboard/admin");
   revalidatePath("/dashboard/sponsors");
   revalidatePath("/dashboard", "layout");
+  return { ok: true };
+}
+
+export async function emailSponsorManageLink(sponsorId: string): Promise<{ ok?: boolean; error?: string }> {
+  const session = await getSession();
+  if (!session?.userId) redirect("/login");
+  if (!(await isDirectorVerified(session.userId))) return { error: "Only Directors can edit sponsors." };
+
+  const res = await emailSponsorLink(sponsorId);
+  if (res.sent) return { ok: true };
+  if (res.reason === "no-contact") return { error: "This sponsor has no contact email. Copy the link and send it yourself." };
+  if (res.reason === "not-configured") return { error: "Email isn't set up on the site yet. Copy the link and send it yourself." };
+  return { error: "The email couldn't be sent. Try again, or copy the link and send it yourself." };
+}
+
+// Replaces a leaked link. The old one stops working at once.
+export async function replaceSponsorManageLink(sponsorId: string): Promise<{ ok?: boolean; error?: string }> {
+  const session = await getSession();
+  if (!session?.userId) redirect("/login");
+  if (!(await isDirectorVerified(session.userId))) return { error: "Only Directors can edit sponsors." };
+
+  const { error } = await supabaseAdmin
+    .from("sponsors")
+    .update({ manage_token: randomBytes(24).toString("hex"), updated_at: new Date().toISOString() })
+    .eq("id", sponsorId);
+  if (error) return { error: "The link couldn't be replaced. Please try again." };
+
+  revalidatePath("/dashboard/admin");
   return { ok: true };
 }
 

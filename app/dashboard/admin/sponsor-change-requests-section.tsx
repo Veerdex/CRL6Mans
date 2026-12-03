@@ -54,7 +54,7 @@ export async function SponsorChangeRequestsSection() {
       tabId="change-requests"
       title="Change Requests"
       notification={pendingRows.length || undefined}
-      description="Sponsors can ask to change the details they gave on their application: business name, website, logo, banner, promo code and message, and their contact details. A request lists only what they changed. Approving one applies it straight away; rejecting one deletes any images it uploaded, and the sponsor sees your reason in their Settings."
+      description="Sponsors can ask to change the details they gave on their application: business name, website, logo, banner, promo code and message, and their contact details. A request lists only what they changed. Approving one applies it straight away; rejecting one deletes any images it uploaded, and the sponsor sees your reason on their sponsor page."
     >
       <div className="space-y-6">
         {pendingRows.length === 0 ? (

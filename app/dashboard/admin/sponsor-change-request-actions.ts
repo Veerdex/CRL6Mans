@@ -20,7 +20,7 @@ async function directorId(): Promise<string | null> {
 
 function revalidateSponsorPages() {
   revalidatePath("/dashboard/admin");
-  revalidatePath("/dashboard/settings");
+  revalidatePath("/sponsor/manage/[token]", "page");
   revalidatePath("/dashboard/sponsors");
   revalidatePath("/dashboard", "layout");
 }

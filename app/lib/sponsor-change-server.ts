@@ -11,17 +11,12 @@ export type SponsorDetails = {
   applicationId: string | null;
 };
 
-// The sponsor a login belongs to, through sponsor_members, which is what makes
-// an account a sponsor's (is_guest alone doesn't say which sponsor).
-export async function sponsorIdForLogin(discordId: string): Promise<{ accountId: string; sponsorId: string } | null> {
-  const { data: account } = await supabaseAdmin.from("accounts").select("id").eq("discord_id", discordId).maybeSingle();
-  if (!account) return null;
-  const { data: member } = await supabaseAdmin
-    .from("sponsor_members")
-    .select("sponsor_id")
-    .eq("account_id", account.id)
-    .maybeSingle();
-  return member ? { accountId: account.id as string, sponsorId: member.sponsor_id as string } : null;
+// Sponsors don't log in: their private manage link carries this token.
+// A malformed token is refused before it reaches the query.
+export async function sponsorIdForToken(token: string): Promise<string | null> {
+  if (!/^[0-9a-f]{48}$/.test(token)) return null;
+  const { data } = await supabaseAdmin.from("sponsors").select("id").eq("manage_token", token).maybeSingle();
+  return (data?.id as string | undefined) ?? null;
 }
 
 export async function sponsorDetails(sponsorId: string): Promise<SponsorDetails | null> {

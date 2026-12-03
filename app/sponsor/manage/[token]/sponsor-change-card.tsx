@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useTransition, type ReactNode } from "react";
-import { submitSponsorChangeRequest, withdrawSponsorChangeRequest } from "./sponsor-change-actions";
+import { submitSponsorChangeRequest, withdrawSponsorChangeRequest } from "./actions";
 import { formatPromoDescription } from "@/app/lib/sponsor-promo";
 import type { SponsorChangeField } from "@/app/lib/sponsor-change-request";
 
@@ -26,10 +26,12 @@ function Field({ label, hint, children }: { label: string; hint?: string; childr
 }
 
 export function SponsorChangeCard({
+  token,
   values,
   hasContact,
   latest,
 }: {
+  token: string;
   values: Record<SponsorChangeField, string | null>;
   hasContact: boolean;
   latest: SponsorChangeCardRequest | null;
@@ -46,7 +48,7 @@ export function SponsorChangeCard({
   const submit = (form: FormData) => {
     setError(null);
     startTransition(async () => {
-      const res = await submitSponsorChangeRequest(form);
+      const res = await submitSponsorChangeRequest(token, form);
       if (res.ok) {
         setOpen(false);
         setSent(true);
@@ -57,18 +59,18 @@ export function SponsorChangeCard({
   const withdraw = () => {
     setError(null);
     startTransition(async () => {
-      const res = await withdrawSponsorChangeRequest();
+      const res = await withdrawSponsorChangeRequest(token);
       if (!res.ok) setError(res.error);
       else setSent(false);
     });
   };
 
   return (
-    <div className="mb-4 space-y-4 rounded-xl border border-zinc-800 bg-zinc-900 p-5">
+    <div className="space-y-4 rounded-xl border border-zinc-800 bg-zinc-900 p-5">
       <div>
-        <h2 className="text-sm font-semibold text-white">Your sponsorship</h2>
+        <h2 className="text-sm font-semibold text-white">Request a change</h2>
         <p className="mt-1 text-xs text-zinc-500">
-          Ask league staff to change the details you gave when you applied. They review each request before it goes live.
+          League staff review each request before it goes live.
         </p>
       </div>
 

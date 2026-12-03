@@ -9,6 +9,7 @@ import { isDirectorVerified } from "@/app/lib/players";
 import { supabaseAdmin } from "@/app/lib/supabase";
 import { deleteBlobs } from "@/app/lib/blob-cleanup";
 import { monthLabel } from "@/app/lib/sponsor-months";
+import { emailSponsorLink } from "@/app/lib/sponsor-link-email";
 
 type Result = { ok: true } | { ok: false; error: string };
 
@@ -18,7 +19,9 @@ async function directorId(): Promise<string | null> {
   return (await isDirectorVerified(session.userId)) ? session.userId : null;
 }
 
-export async function approveSponsorApplication(applicationId: string): Promise<Result> {
+export async function approveSponsorApplication(
+  applicationId: string
+): Promise<{ ok: true; emailed: boolean } | { ok: false; error: string }> {
   const reviewer = await directorId();
   if (!reviewer) return { ok: false, error: "Only Directors can review sponsor applications." };
 
@@ -40,9 +43,13 @@ export async function approveSponsorApplication(applicationId: string): Promise<
     };
   }
 
+  // The approval stands whether or not the email goes out; staff can resend it
+  // or copy the link from the sponsor's card.
+  const emailed = res.sponsor_id ? (await emailSponsorLink(res.sponsor_id)).sent : false;
+
   revalidatePath("/dashboard/admin");
   revalidatePath("/sponsor");
-  return { ok: true };
+  return { ok: true, emailed };
 }
 
 export async function rejectSponsorApplication(applicationId: string, reason: string): Promise<Result> {

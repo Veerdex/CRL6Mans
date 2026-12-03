@@ -8,7 +8,17 @@
 -- One pending request per sponsor, which also bounds the images a sponsor can
 -- upload before anyone has looked at them.
 --
+-- Sponsors don't log in. Each one gets a private manage link instead,
+-- /sponsor/manage/<manage_token>, which the site emails to the contact on
+-- approval. It is separate from invite_token, which mints guest logins, and
+-- staff can replace it if it leaks. The column default backfills every
+-- existing sponsor and covers both ways a sponsor is created.
+--
 -- Safe to run against a live DB: purely additive.
+
+alter table sponsors
+  add column if not exists manage_token text not null unique
+    default encode(extensions.gen_random_bytes(24), 'hex');
 
 create table if not exists sponsor_change_requests (
   id uuid primary key default gen_random_uuid(),
