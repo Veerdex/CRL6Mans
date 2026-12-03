@@ -36,6 +36,25 @@ function Field({ label, hint, required, children }: { label: string; hint?: stri
 export function SponsorApplicationForm({ months }: { months: MonthOption[] }) {
   const [picked, setPicked] = useState<string[]>([]);
   const [brandColor, setBrandColor] = useState("");
+  const [bannerWarning, setBannerWarning] = useState<string | null>(null);
+
+  // Advice only: an admin crops whatever arrives, so an off-shape banner still submits.
+  const checkBannerShape = (file: File | undefined) => {
+    setBannerWarning(null);
+    if (!file) return;
+    const url = URL.createObjectURL(file);
+    const img = new Image();
+    img.onload = () => {
+      const ratio = img.naturalWidth / img.naturalHeight;
+      if (ratio < 1.5 || ratio > 2.1)
+        setBannerWarning(`This image is ${img.naturalWidth}×${img.naturalHeight}. A 16:9 image (such as 1920×1080) will crop better.`);
+      else if (img.naturalWidth < 1280)
+        setBannerWarning(`This image is only ${img.naturalWidth} pixels wide, so it may look blurry. 1920×1080 is ideal.`);
+      URL.revokeObjectURL(url);
+    };
+    img.onerror = () => URL.revokeObjectURL(url);
+    img.src = url;
+  };
   const [error, setError] = useState<string | null>(null);
   const [done, setDone] = useState(false);
   const [pending, startTransition] = useTransition();
@@ -101,8 +120,18 @@ export function SponsorApplicationForm({ months }: { months: MonthOption[] }) {
         <Field label="Logo" required hint="PNG, JPG or WebP, up to 2 MB. A square logo on a transparent background works best.">
           <input name="logo" type="file" required accept="image/png,image/jpeg,image/webp" className="block text-sm text-zinc-400 file:mr-3 file:rounded-md file:border-0 file:bg-zinc-800 file:px-3 file:py-1.5 file:text-zinc-200" />
         </Field>
-        <Field label="Banner" hint="Optional wide image for the tournament page. PNG, JPG or WebP, up to 2 MB.">
-          <input name="banner" type="file" accept="image/png,image/jpeg,image/webp" className="block text-sm text-zinc-400 file:mr-3 file:rounded-md file:border-0 file:bg-zinc-800 file:px-3 file:py-1.5 file:text-zinc-200" />
+        <Field
+          label="Banner"
+          hint="Optional background for your tournament's card and page. 16:9, ideally 1920×1080. Keep text and logos near the center, since the edges are cropped on wide cards. PNG, JPG or WebP, up to 2 MB."
+        >
+          <input
+            name="banner"
+            type="file"
+            accept="image/png,image/jpeg,image/webp"
+            onChange={(e) => checkBannerShape(e.target.files?.[0])}
+            className="block text-sm text-zinc-400 file:mr-3 file:rounded-md file:border-0 file:bg-zinc-800 file:px-3 file:py-1.5 file:text-zinc-200"
+          />
+          {bannerWarning && <span className="block text-xs text-amber-400">{bannerWarning}</span>}
         </Field>
         {/* A color input can't be empty, so the value lives in a text field that starts
             blank and the swatch only fills it in. */}
