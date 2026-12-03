@@ -39,7 +39,7 @@ The business name, website and description, the contact name, email address and 
 
 ### Automatically
 - **Cookies** — see section 5.
-- **Usage analytics.** Vercel Web Analytics and Speed Insights measure page views and performance. Vercel describes these as not using cookies. We also keep our own counters of visits, registrations and tab views, which do not record who you are.
+- **Usage analytics.** Vercel Web Analytics and Speed Insights measure page views and performance. Vercel describes these as not using cookies. We also keep our own counters of visits, registrations and tab views, and daily totals of how often each sponsor's logo or link is seen and clicked (by page, placement and device type). None of these record who you are; we may share the sponsor totals with that sponsor.
 - **Server logs** kept by our hosting provider, which can include IP addresses and browser information.
 
 ## 2. How we use it
@@ -75,7 +75,7 @@ We rely on these providers to run the Service, and they process data on our beha
 - **Patreon** — supporter memberships and payments;
 - **Stripe** — sponsorship invoices and payments. Stripe handles card and bank details; we never see them;
 - **your browser's push service** (for example Google, Mozilla or Apple) — delivering notifications;
-- **YouTube, Medal, Streamable and Twitch** — clips we embed. The login page's background video is a YouTube embed, and these services may set their own cookies when their content loads.
+- **YouTube, Medal, Streamable and Twitch** — clips we embed. The login page's background video is a YouTube embed. We load YouTube videos through YouTube's privacy-enhanced mode (youtube-nocookie.com), which limits the cookies YouTube sets, though it may still set some when a video plays; the other services may set their own cookies when their content loads.
 
 We may also disclose information if the law requires it, to protect the safety of our players or the public, or as part of a transfer of the league to a new operator.
 

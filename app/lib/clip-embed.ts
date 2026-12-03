@@ -89,7 +89,7 @@ export function classifyClipUrl(rawUrl: string): ClassifiedClip | null {
     return {
       platform: "youtube",
       normalizedUrl: `https://www.youtube.com/watch?v=${id}`,
-      embedUrl: `https://www.youtube.com/embed/${id}`,
+      embedUrl: `https://www.youtube-nocookie.com/embed/${id}`,
     };
   }
 

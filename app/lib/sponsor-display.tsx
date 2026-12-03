@@ -44,7 +44,7 @@ function getYouTubeEmbedUrl(url: string): string | null {
   ];
   for (const pattern of patterns) {
     const match = url.match(pattern);
-    if (match) return `https://www.youtube.com/embed/${match[1]}`;
+    if (match) return `https://www.youtube-nocookie.com/embed/${match[1]}`;
   }
   return null;
 }

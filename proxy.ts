@@ -43,7 +43,7 @@ function buildCsp(nonce: string): string {
     // 'self' is for the game at /send-it/, which /dashboard/game frames; the four hosts
     // are the clip platforms the Media tab embeds. frame-src governs what a page of ours
     // may embed, so leaving 'self' out blocked our own document as flatly as a stranger's.
-    `frame-src 'self' https://www.youtube.com https://medal.tv https://streamable.com https://clips.twitch.tv`,
+    `frame-src 'self' https://www.youtube-nocookie.com https://www.youtube.com https://medal.tv https://streamable.com https://clips.twitch.tv`,
     `frame-ancestors 'none'`,
     `base-uri 'self'`,
     `form-action 'self'`,

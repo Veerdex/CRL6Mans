@@ -23,7 +23,7 @@ export function LoginClient({ error }: { error?: string }) {
   const sendCommand = useCallback((func: string, args: unknown[] = []) => {
     iframeRef.current?.contentWindow?.postMessage(
       JSON.stringify({ event: "command", func, args }),
-      "https://www.youtube.com"
+      "https://www.youtube-nocookie.com"
     );
   }, []);
 
@@ -68,13 +68,13 @@ export function LoginClient({ error }: { error?: string }) {
     const openChannel = () =>
       iframeRef.current?.contentWindow?.postMessage(
         JSON.stringify({ event: "listening", id: 1, channel: "widget" }),
-        "https://www.youtube.com"
+        "https://www.youtube-nocookie.com"
       );
     const handshake = setInterval(openChannel, 500);
     openChannel();
 
     const onMessage = (e: MessageEvent) => {
-      if (e.origin !== "https://www.youtube.com") return;
+      if (e.origin !== "https://www.youtube-nocookie.com") return;
       clearInterval(handshake);
       try {
         const data = typeof e.data === "string" ? JSON.parse(e.data) : e.data;
@@ -157,7 +157,7 @@ export function LoginClient({ error }: { error?: string }) {
       >
         <iframe
           ref={iframeRef}
-          src={`https://www.youtube.com/embed/${VIDEO_ID}?autoplay=1&mute=1&loop=1&playlist=${VIDEO_ID}&controls=0&disablekb=1&rel=0&showinfo=0&iv_load_policy=3&enablejsapi=1`}
+          src={`https://www.youtube-nocookie.com/embed/${VIDEO_ID}?autoplay=1&mute=1&loop=1&playlist=${VIDEO_ID}&controls=0&disablekb=1&rel=0&showinfo=0&iv_load_policy=3&enablejsapi=1`}
           allow="autoplay; encrypted-media"
           style={{
             position: "absolute",
