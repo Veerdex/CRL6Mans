@@ -7,6 +7,7 @@ import { randomUUID } from "crypto";
 import { decrypt } from "@/app/lib/session";
 import { isDirectorVerified } from "@/app/lib/players";
 import { supabaseAdmin } from "@/app/lib/supabase";
+import { sponsorsOffSchedule } from "@/app/lib/sponsors-public";
 import { deleteBlobs, deleteDroppedBlobs } from "@/app/lib/blob-cleanup";
 import type { ContentCrop, CropKind, MediaCrop } from "@/app/lib/media-crop";
 import { NAV_TAB_OPTIONS, type NavTabOverrides, type NavTabVisibility } from "@/app/lib/nav-tabs";
@@ -55,6 +56,8 @@ export type Sponsor = {
   /** Set when the sponsor was created by approving an application from the public form. */
   application: SponsorApplicationContact | null;
   bookings: { month: string; paid: boolean }[];
+  /** Switched on and, if it has booked months, inside one it has paid for. */
+  shownNow: boolean;
 };
 
 export type SponsorApplicationContact = {
@@ -83,12 +86,13 @@ export async function getSponsorsWithMembers(): Promise<Sponsor[]> {
     .in("sponsor_id", sponsors.map((s) => s.id));
 
   const sponsorIds = sponsors.map((s) => s.id);
-  const [{ data: applications }, { data: bookings }] = await Promise.all([
+  const [{ data: applications }, { data: bookings }, offSchedule] = await Promise.all([
     supabaseAdmin
       .from("sponsor_applications")
       .select("sponsor_id, contact_name, contact_email, contact_discord, website, tournament_name, brand_color, reviewed_at")
       .in("sponsor_id", sponsorIds),
     supabaseAdmin.from("sponsor_bookings").select("sponsor_id, month, paid").in("sponsor_id", sponsorIds).order("month"),
+    sponsorsOffSchedule(),
   ]);
   const applicationBySponsor = new Map((applications ?? []).map(({ sponsor_id, ...a }) => [sponsor_id as string, a]));
 
@@ -104,6 +108,7 @@ export async function getSponsorsWithMembers(): Promise<Sponsor[]> {
   return sponsors.map((s) => ({
     ...s,
     application: applicationBySponsor.get(s.id) ?? null,
+    shownNow: s.status === "active" && !offSchedule.has(s.id),
     bookings: (bookings ?? []).filter((b) => b.sponsor_id === s.id).map((b) => ({ month: b.month, paid: b.paid })),
     members: (members ?? [])
       .filter((m) => m.sponsor_id === s.id)

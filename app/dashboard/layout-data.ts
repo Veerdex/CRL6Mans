@@ -1,5 +1,5 @@
 import { getPlayerInfo, getStaffRole, hasMfaEnabled, type StaffRole } from "@/app/lib/players";
-import { getNavVisuals, type NavVisuals } from "@/app/lib/sponsors-public";
+import { getNavVisuals, getPublicSponsors, type NavVisuals } from "@/app/lib/sponsors-public";
 import { supabaseAdmin } from "@/app/lib/supabase";
 import { getNameDecorations } from "@/app/lib/patreon-entitlements";
 import { type NavTabOverrides } from "@/app/lib/nav-tabs";
@@ -247,14 +247,9 @@ async function fetchHasTeams(activeTournamentId: string | null): Promise<boolean
   return (teamedCount ?? 0) > 0;
 }
 
-// Sponsors nav only shows when the page would have something on it — same
-// status filter as getPublicSponsors, so an all-inactive roster hides the tab.
+// Sponsors nav only shows when the page would have something on it.
 async function fetchHasSponsors(): Promise<boolean> {
-  const { count } = await supabaseAdmin
-    .from("sponsors")
-    .select("*", { count: "exact", head: true })
-    .eq("status", "active");
-  return (count ?? 0) > 0;
+  return (await getPublicSponsors()).length > 0;
 }
 
 // Drives the red badge on the Settings tab. Only approved players can claim a

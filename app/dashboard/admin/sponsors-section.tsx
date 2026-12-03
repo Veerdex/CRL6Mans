@@ -188,6 +188,18 @@ function SponsorApplicationInfo({ sponsor }: { sponsor: Sponsor }) {
       {app && <SponsorContactLines name={app.contact_name} email={app.contact_email} discord={app.contact_discord} />}
       {sponsor.bookings.length > 0 && (
         <p>
+          <span className="text-zinc-500">Shown to players: </span>
+          {sponsor.shownNow ? (
+            <span className="text-emerald-400">Yes, during this paid month</span>
+          ) : sponsor.status === "active" ? (
+            <span className="text-amber-400">Not now. It appears automatically during a paid month.</span>
+          ) : (
+            <span className="text-zinc-300">No, switched off</span>
+          )}
+        </p>
+      )}
+      {sponsor.bookings.length > 0 && (
+        <p>
           <span className="text-zinc-500">Booked: </span>
           {sponsor.bookings.map((b, i) => (
             <span key={b.month}>

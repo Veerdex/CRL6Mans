@@ -1,5 +1,23 @@
 import { supabaseAdmin } from "@/app/lib/supabase";
 import type { ContentCrop } from "@/app/lib/media-crop";
+import { monthKey } from "@/app/lib/sponsor-months";
+
+/**
+ * Sponsors switched on but outside their paid months. A sponsor with booked
+ * months is shown to players only during a month it has paid for; one added by
+ * hand with no bookings is shown whenever it is switched on. Disable hides both.
+ */
+export async function sponsorsOffSchedule(now = new Date()): Promise<Set<string>> {
+  const thisMonth = monthKey(now.getUTCFullYear(), now.getUTCMonth());
+  const { data } = await supabaseAdmin.from("sponsor_bookings").select("sponsor_id, month, paid").not("sponsor_id", "is", null);
+  const booked = new Set<string>();
+  const paidNow = new Set<string>();
+  for (const b of data ?? []) {
+    booked.add(b.sponsor_id as string);
+    if (b.month === thisMonth && b.paid) paidNow.add(b.sponsor_id as string);
+  }
+  return new Set([...booked].filter((id) => !paidNow.has(id)));
+}
 
 export type PublicSponsorLink = {
   label: string;
@@ -21,16 +39,20 @@ export type PublicSponsor = {
   promo_description: string | null;
 };
 
-export async function getPublicSponsors(): Promise<PublicSponsor[]> {
-  const { data } = await supabaseAdmin
-    .from("sponsors")
-    .select(
-      "id, name, logo_url, video_url, background_image_url, links, promo_code, content_crop, click_url, phrase, overview, promo_description"
-    )
-    .eq("status", "active")
-    .order("created_at", { ascending: true });
+/** Sponsors players see now. Staff pickers pass ignoreSchedule, so a sponsor can be attached to its event before its month starts. */
+export async function getPublicSponsors({ ignoreSchedule = false } = {}): Promise<PublicSponsor[]> {
+  const [{ data }, offSchedule] = await Promise.all([
+    supabaseAdmin
+      .from("sponsors")
+      .select(
+        "id, name, logo_url, video_url, background_image_url, links, promo_code, content_crop, click_url, phrase, overview, promo_description"
+      )
+      .eq("status", "active")
+      .order("created_at", { ascending: true }),
+    ignoreSchedule ? Promise.resolve(new Set<string>()) : sponsorsOffSchedule(),
+  ]);
 
-  return (data ?? []) as PublicSponsor[];
+  return ((data ?? []) as PublicSponsor[]).filter((s) => !offSchedule.has(s.id));
 }
 
 export type NavVisual = {
@@ -64,7 +86,7 @@ export async function getNavVisuals(): Promise<NavVisuals> {
   const sponsorIds = [topNavSponsorId, sideNavSponsorId].filter((id): id is string => !!id);
   const designIds = [topNavDesignId, sideNavDesignId].filter((id): id is string => !!id);
 
-  const [{ data: sponsors }, { data: designs }] = await Promise.all([
+  const [{ data: sponsors }, { data: designs }, offSchedule] = await Promise.all([
     sponsorIds.length
       ? supabaseAdmin
           .from("sponsors")
@@ -79,9 +101,10 @@ export async function getNavVisuals(): Promise<NavVisuals> {
           .in("id", designIds)
           .eq("status", "active")
       : Promise.resolve({ data: [] }),
+    sponsorIds.length ? sponsorsOffSchedule() : Promise.resolve(new Set<string>()),
   ]);
 
-  const sponsorById = new Map((sponsors ?? []).map((s) => [s.id, s]));
+  const sponsorById = new Map((sponsors ?? []).filter((s) => !offSchedule.has(s.id)).map((s) => [s.id, s]));
   const designById = new Map((designs ?? []).map((d) => [d.id, d]));
 
   function resolve(
@@ -132,13 +155,11 @@ export async function getTabSponsor(tabKey: string): Promise<TabSponsor | null> 
   const sponsorId = (settings?.tab_sponsors as Record<string, string> | null)?.[tabKey] ?? null;
   if (!sponsorId) return null;
 
-  const { data: sponsor } = await supabaseAdmin
-    .from("sponsors")
-    .select("id, name, logo_url, click_url")
-    .eq("id", sponsorId)
-    .eq("status", "active")
-    .single();
-  if (!sponsor?.name) return null;
+  const [{ data: sponsor }, offSchedule] = await Promise.all([
+    supabaseAdmin.from("sponsors").select("id, name, logo_url, click_url").eq("id", sponsorId).eq("status", "active").single(),
+    sponsorsOffSchedule(),
+  ]);
+  if (!sponsor?.name || offSchedule.has(sponsorId)) return null;
 
   return {
     id: sponsor.id as string,
@@ -172,12 +193,11 @@ export async function getSettingsTabTheme(): Promise<SettingsTabTheme> {
   const sponsorId = (settings?.settings_tab_sponsor_id as string | null) ?? null;
   if (!sponsorId) return null;
 
-  const { data: sponsor } = await supabaseAdmin
-    .from("sponsors")
-    .select("name, status, theme_id")
-    .eq("id", sponsorId)
-    .eq("status", "active")
-    .single();
+  const [{ data: sponsor }, offSchedule] = await Promise.all([
+    supabaseAdmin.from("sponsors").select("name, status, theme_id").eq("id", sponsorId).eq("status", "active").single(),
+    sponsorsOffSchedule(),
+  ]);
+  if (offSchedule.has(sponsorId)) return null;
   const themeId = (sponsor?.theme_id as string | null) ?? null;
   if (!themeId) return null;
 

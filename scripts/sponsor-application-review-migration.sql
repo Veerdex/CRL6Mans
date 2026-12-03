@@ -3,9 +3,10 @@
 -- meantime (or a second director approving the same application) can't leave a
 -- sponsor with half its bookings.
 --
--- The sponsor starts disabled: nothing is shown publicly until staff have been
--- paid and switch it on from the Sponsors tab. Its months are booked straight
--- away, so the public form stops offering them.
+-- The sponsor starts switched on, but players see a sponsor with bookings only
+-- during a month it has paid for (sponsorsOffSchedule in
+-- app/lib/sponsors-public.ts), so nothing shows before payment. Its months are
+-- booked straight away, so the public form stops offering them.
 
 create or replace function approve_sponsor_application(
   p_application_id uuid,
@@ -35,7 +36,7 @@ begin
   end if;
 
   insert into sponsors (name, invite_token, status, logo_url, background_image_url, click_url, promo_code, promo_description)
-  values (app.business_name, p_invite_token, 'disabled', app.logo_url, app.banner_url, app.website, app.promo_code, app.promo_description)
+  values (app.business_name, p_invite_token, 'active', app.logo_url, app.banner_url, app.website, app.promo_code, app.promo_description)
   returning id into new_id;
 
   insert into sponsor_bookings (month, sponsor_id, application_id)

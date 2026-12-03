@@ -220,7 +220,7 @@ export default async function AdminPage() {
     supabaseAdmin.from("accounts").select("id, discord_id, username, display_name, avatar, status, ban_reason, kick_reason, kicked_until, created_at, is_guest").order("username"),
     supabaseAdmin.from("matches").select("stage, round, discord_channel_id, home_checked_in, away_checked_in, status"),
     supabaseAdmin.from("players").select("account_id, team_id, tracker_url, peak_3v3, current_3v3, rv_adjustment, peak_2v2, current_2v2"),
-    getPublicSponsors(),
+    getPublicSponsors({ ignoreSchedule: true }),
     getPublicDesigns(),
     supabaseAdmin.from("season_entries").select("created_at, players!inner(id, discord_id, username, display_name, avatar, peak_2v2, current_2v2, peak_3v3, current_3v3, rv_adjustment, status)").eq("players.status", "approved").order("created_at", { ascending: true }),
   ]);

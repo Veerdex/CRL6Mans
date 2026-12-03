@@ -9,9 +9,9 @@ The sponsor terms (`app/sponsor/terms/terms-text.ts` §2) and the /sponsor page 
 - Stripe invoices, sent automatically on approval (not Checkout links, not a manual Paid toggle).
 - Stripe is connected through the Vercel Marketplace integration so its keys land in the project's env vars. Build and test in **test mode** first.
 
-## Open question
+## Visibility (built)
 
-- Does a paid invoice switch the sponsor on automatically, or only mark the month paid and leave Enable to staff?
+A sponsor with booked months is shown to players only during a month whose booking is `paid` (`sponsorsOffSchedule` in `app/lib/sponsors-public.ts`, months in UTC). One added by hand with no bookings is shown whenever it is switched on, and Disable hides either kind. So the webhook only has to set `paid`; it never touches `sponsors.status`.
 
 ## Setup still needed (the owner has to do these)
 
@@ -28,6 +28,6 @@ The sponsor terms (`app/sponsor/terms/terms-text.ts` §2) and the /sponsor page 
   - create one invoice per booked month for `SPONSOR_MONTHLY_PRICE` (`app/lib/sponsor-months.ts`), `collection_method: send_invoice`, due on the 1st of that month, and send it
   - store each invoice ID on its booking row
   - a Stripe failure must not undo the approval: the months are already booked, so report the error and allow a retry
-- **Webhook** `app/api/stripe/webhook/route.ts`: verify the signature, then on `invoice.paid` set `sponsor_bookings.paid = true` for that invoice (plus enabling the sponsor, depending on the open question). Idempotent, since Stripe retries.
+- **Webhook** `app/api/stripe/webhook/route.ts`: verify the signature, then on `invoice.paid` set `sponsor_bookings.paid = true` for that invoice. Idempotent, since Stripe retries.
 - **Deleting a sponsor** (`deleteSponsor` in `app/dashboard/admin/sponsor-actions.ts`) already frees its unpaid months; it should also void their open invoices.
 - **Unpaid on the 1st:** no automatic release. The month stays booked and unpaid, and staff decide (the terms allow releasing it).
