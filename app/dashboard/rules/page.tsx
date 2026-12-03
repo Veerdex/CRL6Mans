@@ -1,20 +1,19 @@
 import { cookies } from "next/headers";
 import { decrypt } from "@/app/lib/session";
 import { isDirectorVerified } from "@/app/lib/players";
-import { getRulesMarkdown, getSeasonMinMmr } from "./rules-content";
+import { getRulesMarkdown } from "./rules-content";
 import { RulesEditorShell, RulesEditButton, RulesMarkdownBody } from "./rules-editable";
-import { filterRulesMarkdown, seasonRulesContext } from "./rules-filter";
+import { filterRulesMarkdown, GENERAL_RULES_CONTEXT } from "./rules-filter";
 import { EpicNotices } from "@/app/lib/epic-notices-block";
 
 export default async function RulesPage() {
   const cookieStore = await cookies();
   const session = await decrypt(cookieStore.get("session")?.value);
-  const [canEdit, markdown, { minMmr2v2, minMmr3v3 }] = await Promise.all([
+  const [canEdit, markdown] = await Promise.all([
     session?.userId ? isDirectorVerified(session.userId) : Promise.resolve(false),
     getRulesMarkdown(),
-    getSeasonMinMmr(),
   ]);
-  const displayMarkdown = filterRulesMarkdown(markdown, seasonRulesContext(minMmr2v2, minMmr3v3));
+  const displayMarkdown = filterRulesMarkdown(markdown, GENERAL_RULES_CONTEXT);
 
   return (
     <RulesEditorShell key={markdown} canEdit={canEdit} markdown={markdown} displayMarkdown={displayMarkdown}>

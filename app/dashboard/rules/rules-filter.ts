@@ -11,9 +11,9 @@ export type RulesContext = {
   teamSize?: number;
 };
 
-export function seasonRulesContext(minMmr2v2: number | null, minMmr3v3: number | null): RulesContext {
-  return { scope: "season", minMmr2v2, minMmr3v3 };
-}
+// The fixed league rulebook (/rules, /dashboard/rules): no event's settings,
+// so no team size and no MMR line. An event's own Rules tab fills those in.
+export const GENERAL_RULES_CONTEXT: RulesContext = { scope: "season" };
 
 export function tournamentRulesContext(
   t: {
@@ -107,7 +107,8 @@ export function filterRulesMarkdown(markdown: string, ctx: RulesContext): string
       .join(" or ");
     result = result.replace(MMR_NOTE_TOKEN, `${subject} requires at least ${reqs}.`);
   } else {
-    result = result.replace(MMR_NOTE_TOKEN, `${subject} currently has no minimum MMR requirement.`);
+    // Section 2 already says a minimum is optional, so "none" needs no line.
+    result = result.replace(new RegExp(`\\n*${MMR_NOTE_TOKEN.replace(/[{}]/g, "\\$&")}\\n*`), "\n\n");
   }
 
   return result;

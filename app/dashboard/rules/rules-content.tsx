@@ -9,13 +9,6 @@ export async function getRulesMarkdown(): Promise<string> {
   return (data?.rules_markdown as string | null) ?? DEFAULT_RULES_MARKDOWN;
 }
 
-export async function getSeasonMinMmr(): Promise<{ minMmr2v2: number | null; minMmr3v3: number | null }> {
-  const { data } = await supabaseAdmin.from("league_settings").select("min_mmr_2v2, min_mmr_3v3").single();
-  return {
-    minMmr2v2: (data?.min_mmr_2v2 as number | null) ?? null,
-    minMmr3v3: (data?.min_mmr_3v3 as number | null) ?? null,
-  };
-}
 
 export async function RulesContent({
   canEdit,

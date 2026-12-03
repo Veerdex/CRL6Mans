@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
 import { PublicDocFrame } from "@/app/lib/legal-document";
 import { EpicNotices } from "@/app/lib/epic-notices-block";
-import { getRulesMarkdown, getSeasonMinMmr } from "@/app/dashboard/rules/rules-content";
+import { getRulesMarkdown } from "@/app/dashboard/rules/rules-content";
 import { RulesEditorShell, RulesMarkdownBody } from "@/app/dashboard/rules/rules-editable";
-import { filterRulesMarkdown, seasonRulesContext } from "@/app/dashboard/rules/rules-filter";
+import { filterRulesMarkdown, GENERAL_RULES_CONTEXT } from "@/app/dashboard/rules/rules-filter";
 
 export const metadata: Metadata = { title: "Rules" };
 
@@ -11,8 +11,7 @@ export const metadata: Metadata = { title: "Rules" };
 // Rules, so they have to be readable before logging in. Editing stays on the
 // dashboard page.
 export default async function PublicRulesPage() {
-  const [markdown, { minMmr2v2, minMmr3v3 }] = await Promise.all([getRulesMarkdown(), getSeasonMinMmr()]);
-  const displayMarkdown = filterRulesMarkdown(markdown, seasonRulesContext(minMmr2v2, minMmr3v3));
+  const displayMarkdown = filterRulesMarkdown(await getRulesMarkdown(), GENERAL_RULES_CONTEXT);
 
   return (
     <PublicDocFrame>

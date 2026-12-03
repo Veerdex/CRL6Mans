@@ -136,7 +136,7 @@ export function RulesMarkdownBody() {
       <>
         <p className="text-xs text-zinc-500 mb-2">
           Keep the <code className="bg-zinc-800 px-1 rounded">{"{{MMR_NOTE}}"}</code> token in Section 2 —
-          it&apos;s replaced with the season&apos;s or tournament&apos;s actual MMR requirement (or a &quot;no minimum&quot; note) when the rules are shown.
+          on an event&apos;s Rules tab it&apos;s replaced with that event&apos;s minimum MMR, and it&apos;s left out when there is none.
           Likewise <code className="bg-zinc-800 px-1 rounded">{"{{GAMEMODE}}"}</code> in Section 1 becomes the event&apos;s team size (1v1, 2v2 or 3v3).
         </p>
         <textarea
