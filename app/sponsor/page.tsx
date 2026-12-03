@@ -6,6 +6,7 @@ import { getPublicLeagueStats, type PublicLeagueStats } from "@/app/lib/public-l
 import { PublicDocFrame } from "@/app/lib/legal-document";
 import { bookableMonths, monthLabel, SPONSOR_MIN_MONTHLY } from "@/app/lib/sponsor-months";
 import { SponsorApplicationForm } from "./application-form";
+import { ActivityChart } from "./activity-chart";
 
 export const metadata: Metadata = { title: "Become a Sponsor" };
 export const dynamic = "force-dynamic";
@@ -55,6 +56,8 @@ export default async function SponsorPage() {
           </div>
         </section>
       )}
+
+      <ActivityChart />
 
       <section className="mt-8">
         <h2 className="text-xl font-bold text-white mb-3">What you get</h2>
