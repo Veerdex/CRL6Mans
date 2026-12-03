@@ -34,6 +34,9 @@ Your Patreon user and membership IDs, tier, pledge amounts, membership status, t
 ### If you turn on notifications
 A browser push subscription: an endpoint address and encryption keys issued by your browser.
 
+### If you apply to sponsor
+The business name, website and description, the contact name, email address and Discord username, and the logo and images you upload with a sponsorship application, plus the months and tournament name you ask for. Staff use them to review the application and to contact you, and an approved sponsor's business name, logo and links are shown publicly. A rejected application's images are deleted when it is rejected.
+
 ### Automatically
 - **Cookies** — see section 5.
 - **Usage analytics.** Vercel Web Analytics and Speed Insights measure page views and performance. Vercel describes these as not using cookies. We also keep our own counters of visits, registrations and tab views, which do not record who you are.
@@ -70,6 +73,7 @@ We rely on these providers to run the Service, and they process data on our beha
 - **Supabase** — our database and private file storage;
 - **Vercel** — hosting, analytics and performance monitoring;
 - **Patreon** — supporter memberships and payments;
+- **Stripe** — sponsorship invoices and payments. Stripe handles card and bank details; we never see them;
 - **your browser's push service** (for example Google, Mozilla or Apple) — delivering notifications;
 - **YouTube, Medal, Streamable and Twitch** — clips we embed. The login page's background video is a YouTube embed, and these services may set their own cookies when their content loads.
 

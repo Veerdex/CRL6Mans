@@ -1,0 +1,187 @@
+"use client";
+
+import { useState, useTransition, type ReactNode } from "react";
+import { submitSponsorApplication } from "./actions";
+import { SPONSOR_MAX_MONTHS_PER_APPLICATION, SPONSOR_MONTHLY_PRICE } from "@/app/lib/sponsor-months";
+
+type MonthOption = { key: string; label: string; booked: boolean };
+
+const input =
+  "w-full rounded-lg border border-zinc-700 bg-zinc-900 px-3 py-2 text-sm text-white placeholder:text-zinc-600 focus:border-indigo-500 focus:outline-none";
+
+function Section({ n, title, children }: { n: number; title: string; children: ReactNode }) {
+  return (
+    <fieldset className="space-y-4 rounded-xl border border-zinc-800 bg-zinc-900/40 p-5">
+      <legend className="px-1 text-sm font-semibold text-white">
+        {n}. {title}
+      </legend>
+      {children}
+    </fieldset>
+  );
+}
+
+function Field({ label, hint, required, children }: { label: string; hint?: string; required?: boolean; children: ReactNode }) {
+  return (
+    <label className="block space-y-1.5">
+      <span className="text-sm text-zinc-300">
+        {label}
+        {required && <span className="text-orange-400"> *</span>}
+      </span>
+      {children}
+      {hint && <span className="block text-xs text-zinc-500">{hint}</span>}
+    </label>
+  );
+}
+
+export function SponsorApplicationForm({ months }: { months: MonthOption[] }) {
+  const [picked, setPicked] = useState<string[]>([]);
+  const [error, setError] = useState<string | null>(null);
+  const [done, setDone] = useState(false);
+  const [pending, startTransition] = useTransition();
+
+  if (done) {
+    return (
+      <div className="rounded-xl border border-emerald-800 bg-emerald-950/40 p-6 text-emerald-200">
+        <p className="font-semibold text-white">Application received. Thank you!</p>
+        <p className="mt-2 text-sm">
+          We&apos;ll review it and reply to the email you gave us. Nothing is booked or charged until we approve it and send
+          an invoice.
+        </p>
+      </div>
+    );
+  }
+
+  const toggle = (key: string) =>
+    setPicked((p) => (p.includes(key) ? p.filter((k) => k !== key) : p.length >= SPONSOR_MAX_MONTHS_PER_APPLICATION ? p : [...p, key]));
+
+  return (
+    <form
+      className="space-y-6"
+      onSubmit={(e) => {
+        e.preventDefault();
+        const form = new FormData(e.currentTarget);
+        if (picked.length === 0) {
+          setError("Pick at least one month.");
+          return;
+        }
+        setError(null);
+        startTransition(async () => {
+          const res = await submitSponsorApplication(form);
+          if (res.ok) setDone(true);
+          else setError(res.message);
+        });
+      }}
+    >
+      <Section n={1} title="Business">
+        <Field label="Business name" required>
+          <input name="business_name" required maxLength={100} className={input} />
+        </Field>
+        <Field label="Website">
+          <input name="website" maxLength={300} placeholder="https://example.com" className={input} />
+        </Field>
+        <Field label="About your business" required hint="What you do, and why you'd like to reach college Rocket League players.">
+          <textarea name="business_description" required maxLength={1000} rows={4} className={input} />
+        </Field>
+      </Section>
+
+      <Section n={2} title="Contact">
+        <Field label="Your name" required>
+          <input name="contact_name" required maxLength={100} autoComplete="name" className={input} />
+        </Field>
+        <Field label="Email" required hint="We reply here and send invoices here.">
+          <input name="contact_email" type="email" required maxLength={200} autoComplete="email" className={input} />
+        </Field>
+        <Field label="Discord username">
+          <input name="contact_discord" maxLength={40} className={input} />
+        </Field>
+      </Section>
+
+      <Section n={3} title="Assets">
+        <Field label="Logo" required hint="PNG, JPG or WebP, up to 2 MB. A square logo on a transparent background works best.">
+          <input name="logo" type="file" required accept="image/png,image/jpeg,image/webp" className="block text-sm text-zinc-400 file:mr-3 file:rounded-md file:border-0 file:bg-zinc-800 file:px-3 file:py-1.5 file:text-zinc-200" />
+        </Field>
+        <Field label="Banner" hint="Optional wide image for the tournament page. PNG, JPG or WebP, up to 2 MB.">
+          <input name="banner" type="file" accept="image/png,image/jpeg,image/webp" className="block text-sm text-zinc-400 file:mr-3 file:rounded-md file:border-0 file:bg-zinc-800 file:px-3 file:py-1.5 file:text-zinc-200" />
+        </Field>
+        <Field label="Brand color" hint="Optional.">
+          <input name="brand_color" type="color" defaultValue="#e88a24" className="h-9 w-16 rounded border border-zinc-700 bg-zinc-900" />
+        </Field>
+      </Section>
+
+      <Section n={4} title="Tournament">
+        <div className="space-y-2">
+          <p className="text-sm text-zinc-300">
+            Months to sponsor<span className="text-orange-400"> *</span>
+          </p>
+          <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
+            {months.map((m) => {
+              const on = picked.includes(m.key);
+              return (
+                <label
+                  key={m.key}
+                  className={`flex items-center gap-2 rounded-lg border px-3 py-2 text-sm ${
+                    m.booked
+                      ? "cursor-not-allowed border-zinc-800 text-zinc-600"
+                      : on
+                        ? "cursor-pointer border-indigo-500 bg-indigo-500/10 text-white"
+                        : "cursor-pointer border-zinc-700 text-zinc-300 hover:border-zinc-500"
+                  }`}
+                >
+                  <input
+                    type="checkbox"
+                    name="months"
+                    value={m.key}
+                    disabled={m.booked}
+                    checked={on}
+                    onChange={() => toggle(m.key)}
+                    className="accent-indigo-500"
+                  />
+                  <span>
+                    {m.label}
+                    {m.booked && <span className="block text-xs">Booked</span>}
+                  </span>
+                </label>
+              );
+            })}
+          </div>
+          <p className="text-xs text-zinc-500">
+            ${SPONSOR_MONTHLY_PRICE} per month. Up to {SPONSOR_MAX_MONTHS_PER_APPLICATION} months per application
+            {picked.length > 0 && <> · {picked.length} picked, ${SPONSOR_MONTHLY_PRICE * picked.length} total</>}.
+          </p>
+        </div>
+        <Field label="Tournament name" hint="Optional. Leave blank and we'll name it after your business.">
+          <input name="tournament_name" maxLength={80} placeholder="e.g. Acme Cup" className={input} />
+        </Field>
+        <Field label="Anything else we should know?">
+          <textarea name="notes" maxLength={1000} rows={3} className={input} />
+        </Field>
+      </Section>
+
+      <Section n={5} title="Agreement">
+        <label className="flex items-start gap-3 text-sm text-zinc-300">
+          <input type="checkbox" name="agree" required className="mt-1 accent-indigo-500" />
+          <span>
+            I have read and accept the{" "}
+            <a href="/sponsor/terms" target="_blank" rel="noopener noreferrer" className="text-indigo-400 hover:text-indigo-300 underline">
+              Sponsorship Terms
+            </a>
+            , and I confirm I have the right to use the logo and images I&apos;m submitting.
+          </span>
+        </label>
+      </Section>
+
+      {/* Honeypot: off-screen for people, filled in by form bots. */}
+      <input name="company_fax" tabIndex={-1} autoComplete="off" aria-hidden="true" className="absolute -left-[9999px] h-0 w-0 opacity-0" />
+
+      {error && <p className="text-sm text-red-400">{error}</p>}
+
+      <button
+        type="submit"
+        disabled={pending}
+        className="w-full rounded-lg bg-indigo-600 px-4 py-3 font-semibold text-on-accent hover:bg-indigo-500 disabled:opacity-50"
+      >
+        {pending ? "Submitting…" : "Submit application"}
+      </button>
+    </form>
+  );
+}

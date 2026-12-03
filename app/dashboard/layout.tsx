@@ -253,7 +253,6 @@ export default async function DashboardLayout({ children }: { children: React.Re
     hasTeams,
     hasLiveBracket,
     hasPodium,
-    hasSponsors,
     needsPlatformClaim,
     decorations,
   } = await loadDashboardChrome(userId);
@@ -291,7 +290,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
     "media",
     "wagers", // always visible — Westside Wages standings persist between events
     "game",
-    ...(hasSponsors ? ["sponsors"] : []),
+    "sponsors", // always visible — it carries the "Become a Sponsor" link
     "patreon",
     // Adjacent on purpose: both are icon-only utility tabs and BOTTOM_KEYS
     // pulls them out of the main nav as a pair, in this order.
@@ -305,7 +304,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
   // draft/team/wager access, just enough to browse and manage their own theme.
   let navKeys: string[];
   if (isGuest) {
-    navKeys = ["home", "stats", "media", ...(hasSponsors ? ["sponsors"] : []), "patreon", "settings"];
+    navKeys = ["home", "stats", "media", "sponsors", "patreon", "settings"];
   } else if (status === "approved") {
     navKeys = [
       "home",

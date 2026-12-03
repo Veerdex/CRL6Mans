@@ -228,6 +228,10 @@ export function LoginClient({ error }: { error?: string }) {
           <a href="/terms" className="underline hover:text-zinc-300">Terms of Service</a> and{" "}
           <a href="/privacy" className="underline hover:text-zinc-300">Privacy Policy</a>.
         </p>
+
+        <p className="text-center text-sm">
+          <a href="/sponsor" className="text-zinc-400 underline hover:text-white">Become a Sponsor</a>
+        </p>
       </div>
 
       <div

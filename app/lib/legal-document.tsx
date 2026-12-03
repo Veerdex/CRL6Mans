@@ -38,6 +38,7 @@ export function PublicDocFrame({ children }: { children: ReactNode }) {
           <Link href="/terms" className="text-zinc-500 hover:text-zinc-300">Terms of Service</Link>
           <Link href="/privacy" className="text-zinc-500 hover:text-zinc-300">Privacy Policy</Link>
           <Link href="/rules" className="text-zinc-500 hover:text-zinc-300">Rules</Link>
+          <Link href="/sponsor" className="text-zinc-500 hover:text-zinc-300">Become a Sponsor</Link>
         </nav>
         {children}
       </article>
