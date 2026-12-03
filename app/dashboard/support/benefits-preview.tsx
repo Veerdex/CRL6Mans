@@ -30,7 +30,7 @@ export function BenefitsPreview({ tiers, benefits }: { tiers: PreviewTier[]; ben
         onClick={() => setOpen(true)}
         className="inline-flex items-center gap-2 px-6 py-3 border border-zinc-600 hover:border-zinc-400 hover:bg-zinc-800 text-zinc-200 text-sm font-semibold rounded-lg transition-colors"
       >
-        See what you get
+        See patron perks
       </button>
 
       {open && (

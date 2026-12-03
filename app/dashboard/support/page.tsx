@@ -277,16 +277,21 @@ export default async function SupportPage() {
               </a>
             )}
             {previewTiers.length > 0 && <BenefitsPreview tiers={previewTiers} benefits={previewBenefits} />}
-            <a
-              href="/sponsor"
-              className="inline-flex items-center gap-2 px-6 py-3 bg-indigo-600 hover:bg-indigo-500 text-white text-sm font-semibold rounded-lg transition-colors"
-            >
-              Become a Sponsor
-            </a>
           </div>
           {!patreonUrl && (
             <p className="text-sm text-zinc-500">Patron sign-ups are coming soon — check back shortly.</p>
           )}
+        </div>
+
+        <div className="mx-auto flex max-w-md flex-col items-center gap-3 border-t border-zinc-800 pt-8">
+          <p className="text-xs font-semibold text-zinc-500 uppercase tracking-wider">For businesses</p>
+          <p className="text-sm text-zinc-400">Put your business in front of the league by sponsoring a monthly tournament.</p>
+          <a
+            href="/sponsor"
+            className="inline-flex items-center px-5 py-2.5 border border-zinc-600 hover:border-zinc-400 text-zinc-200 hover:text-white text-sm font-semibold rounded-lg transition-colors"
+          >
+            Become a Sponsor
+          </a>
         </div>
 
         {sections.length > 0 && (
