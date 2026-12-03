@@ -1,4 +1,4 @@
-import { cropStyle } from "@/app/lib/media-crop";
+import { SponsorLogo } from "@/app/lib/sponsor-logo";
 import type { PublicSponsor } from "@/app/lib/sponsors-public";
 import { formatPromoDescription } from "@/app/lib/sponsor-promo";
 import { PromoCopyButton } from "@/app/dashboard/sponsors/promo-copy-button";
@@ -55,17 +55,9 @@ function SponsorHeader({ sponsor, clickable }: { sponsor: PublicSponsor; clickab
     <div className="flex items-center gap-4">
       {sponsor.logo_url && (
         <div
-          className={`relative w-16 h-16 rounded-xl border border-zinc-800 overflow-hidden shrink-0${
-            clickable ? " transition-transform duration-200 ease-out group-hover:scale-105" : ""
-          }`}
+          className={`shrink-0${clickable ? " transition-transform duration-200 ease-out group-hover:scale-105" : ""}`}
         >
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
-            src={sponsor.logo_url}
-            alt={sponsor.name}
-            className="absolute inset-0 w-full h-full"
-            style={cropStyle(sponsor.content_crop?.logo)}
-          />
+          <SponsorLogo src={sponsor.logo_url} alt={sponsor.name} height={64} />
         </div>
       )}
       <h2

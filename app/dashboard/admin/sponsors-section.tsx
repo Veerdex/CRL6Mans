@@ -21,6 +21,7 @@ import {
 import { savePatreonUrl } from "./league-actions";
 import { MediaCropModal } from "./media-crop-modal";
 import type { CropKind } from "@/app/lib/media-crop";
+import { SponsorLogo } from "@/app/lib/sponsor-logo";
 import { NAV_TAB_OPTIONS, type NavTabOverrides, type NavTabVisibility } from "@/app/lib/nav-tabs";
 import type { Theme } from "./theme-actions";
 
@@ -482,15 +483,14 @@ function SponsorCard({ sponsor, themes }: { sponsor: Sponsor; themes: Theme[] })
                 }}
               />
             </label>
-            <button
-              type="button"
-              onClick={() => setCropModalKind("logo")}
-              disabled={!logoUrl}
-              className="text-xs px-3 py-1.5 rounded-lg border border-zinc-700 text-zinc-300 hover:bg-zinc-800 transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
-            >
-              Preview
-            </button>
           </div>
+          {/* Shown as the site shows it: its own shape, no crop. */}
+          {logoUrl && (
+            <div className="flex items-center gap-3 rounded-lg bg-zinc-900 px-3 py-2">
+              <SponsorLogo src={logoUrl} alt="" height={40} />
+              <SponsorLogo src={logoUrl} alt="" height={16} />
+            </div>
+          )}
         </div>
 
         <div className="space-y-1.5">

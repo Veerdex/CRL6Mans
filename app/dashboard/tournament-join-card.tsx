@@ -9,6 +9,7 @@ import { MmrConfirmModal } from "./mmr-confirm-modal";
 import { RegisterPromptModal } from "./register-prompt-modal";
 import { CountdownLabel } from "./countdown-label";
 import { cropStyle, type MediaCrop } from "@/app/lib/media-crop";
+import { SponsorLogo } from "@/app/lib/sponsor-logo";
 import type { PublicSponsor } from "@/app/lib/sponsors-public";
 import { formatPromoDescription } from "@/app/lib/sponsor-promo";
 
@@ -120,15 +121,7 @@ export function TournamentJoinCard({
       <div className="flex flex-col gap-1 min-w-0 flex-1">
         <div className="flex items-center gap-2">
           {sponsor?.logo_url && (
-            <div className="relative w-9 h-9 rounded-lg border border-zinc-800 overflow-hidden shrink-0">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src={sponsor.logo_url}
-                alt={sponsor.name}
-                className="absolute inset-0 w-full h-full"
-                style={cropStyle(sponsor.content_crop?.logo)}
-              />
-            </div>
+            <SponsorLogo src={sponsor.logo_url} alt={sponsor.name} height={36} />
           )}
           <p className="text-xl sm:text-2xl md:text-3xl font-bold text-white leading-tight break-words">{name}</p>
         </div>

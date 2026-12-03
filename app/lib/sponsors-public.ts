@@ -118,7 +118,7 @@ export async function getNavVisuals(): Promise<NavVisuals> {
   };
 }
 
-export type TabSponsor = { name: string; logoUrl: string | null; logoCrop: ContentCrop["logo"] };
+export type TabSponsor = { name: string; logoUrl: string | null };
 
 export async function getTabSponsor(tabKey: string): Promise<TabSponsor | null> {
   const { data: settings } = await supabaseAdmin
@@ -131,7 +131,7 @@ export async function getTabSponsor(tabKey: string): Promise<TabSponsor | null> 
 
   const { data: sponsor } = await supabaseAdmin
     .from("sponsors")
-    .select("name, logo_url, content_crop")
+    .select("name, logo_url")
     .eq("id", sponsorId)
     .eq("status", "active")
     .single();
@@ -140,7 +140,6 @@ export async function getTabSponsor(tabKey: string): Promise<TabSponsor | null> 
   return {
     name: sponsor.name as string,
     logoUrl: (sponsor.logo_url as string | null) ?? null,
-    logoCrop: (sponsor.content_crop as ContentCrop | null)?.logo,
   };
 }
 

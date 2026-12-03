@@ -24,6 +24,7 @@ import { CountdownLabel } from "./countdown-label";
 import { getPublicSponsors, type PublicSponsor } from "@/app/lib/sponsors-public";
 import { getPublicDesigns, type PublicDesign } from "@/app/lib/designs-public";
 import { cropStyle } from "@/app/lib/media-crop";
+import { SponsorLogo } from "@/app/lib/sponsor-logo";
 import { buildTimeline, nextTimelineEvent, projectedTeamCount, projectedEndIso, type TimelineItem } from "@/app/lib/tournament-timeline";
 import type { SeasonFormatConfig } from "@/app/dashboard/season/format-constants";
 import { TournamentDetailView } from "./tournament-detail";
@@ -415,15 +416,7 @@ export default async function DashboardPage({
               </div>
               <div className="flex items-center gap-2">
                 {activeEventSponsor?.logo_url && (
-                  <div className="relative w-10 h-10 rounded-xl border border-zinc-800 overflow-hidden shrink-0">
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img
-                      src={activeEventSponsor.logo_url}
-                      alt={activeEventSponsor.name}
-                      className="absolute inset-0 w-full h-full"
-                      style={cropStyle(activeEventSponsor.content_crop?.logo)}
-                    />
-                  </div>
+                  <SponsorLogo src={activeEventSponsor.logo_url} alt={activeEventSponsor.name} height={40} />
                 )}
                 <h2 className="text-3xl font-bold text-white truncate">{activeEventName}</h2>
               </div>
@@ -669,15 +662,7 @@ function EventCard({
         <div className="flex-1 min-w-0 space-y-2">
           <div className="flex items-center gap-2">
             {sponsor?.logo_url && (
-              <div className="relative w-12 h-12 rounded-xl border border-zinc-800 overflow-hidden shrink-0">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
-                  src={sponsor.logo_url}
-                  alt={sponsor.name}
-                  className="absolute inset-0 w-full h-full"
-                  style={cropStyle(sponsor.content_crop?.logo)}
-                />
-              </div>
+              <SponsorLogo src={sponsor.logo_url} alt={sponsor.name} height={48} />
             )}
             <p className="text-2xl sm:text-3xl md:text-4xl font-bold text-white leading-tight break-words">{name}</p>
           </div>

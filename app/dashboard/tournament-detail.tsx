@@ -16,6 +16,7 @@ import { combinedPrizes, prizePoolTotal } from "@/app/lib/career-points";
 import { SponsorCard } from "@/app/lib/sponsor-display";
 import { EpicNotices } from "@/app/lib/epic-notices-block";
 import { cropStyle, type MediaCrop } from "@/app/lib/media-crop";
+import { SponsorLogo } from "@/app/lib/sponsor-logo";
 import { buildTimeline, buildStageStarts } from "@/app/lib/tournament-timeline";
 import { stageEmblem } from "@/app/lib/format-emblems";
 import { displayRatingFromRow, initialTeamRating } from "@/app/lib/rating";
@@ -187,15 +188,7 @@ export async function TournamentDetailView({
         )}
         <div className="relative flex items-center gap-3">
           {sponsor?.logo_url && (
-            <div className="relative w-10 h-10 rounded-xl border border-zinc-800 overflow-hidden shrink-0">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src={sponsor.logo_url}
-                alt={sponsor.name}
-                className="absolute inset-0 w-full h-full"
-                style={cropStyle(sponsor.content_crop?.logo)}
-              />
-            </div>
+            <SponsorLogo src={sponsor.logo_url} alt={sponsor.name} height={40} />
           )}
           <div>
             <div className="flex items-center gap-2 flex-wrap">
@@ -392,15 +385,7 @@ export async function TournamentDetailView({
             >
               <span>Sponsored by</span>
               {sponsor.logo_url && (
-                <span className="relative w-5 h-5 rounded overflow-hidden border border-zinc-800 shrink-0">
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img
-                    src={sponsor.logo_url}
-                    alt=""
-                    className="absolute inset-0 w-full h-full"
-                    style={cropStyle(sponsor.content_crop?.logo)}
-                  />
-                </span>
+                <SponsorLogo src={sponsor.logo_url} alt="" height={20} />
               )}
               <span className="text-white font-medium">{sponsor.name}</span>
             </Link>

@@ -117,7 +117,7 @@ export function SponsorApplicationForm({ months }: { months: MonthOption[] }) {
       </Section>
 
       <Section n={3} title="Assets">
-        <Field label="Logo" required hint="PNG, JPG or WebP, up to 2 MB. A square logo on a transparent background works best.">
+        <Field label="Logo" required hint="Any shape: it is shown as it is, never cropped. A PNG with a transparent background looks best on our dark pages. At least 200 pixels tall; PNG, JPG or WebP, up to 2 MB.">
           <input name="logo" type="file" required accept="image/png,image/jpeg,image/webp" className="block text-sm text-zinc-400 file:mr-3 file:rounded-md file:border-0 file:bg-zinc-800 file:px-3 file:py-1.5 file:text-zinc-200" />
         </Field>
         <Field
