@@ -10,6 +10,8 @@ import { RegisterPromptModal } from "./register-prompt-modal";
 import { CountdownLabel } from "./countdown-label";
 import { cropStyle, type MediaCrop } from "@/app/lib/media-crop";
 import { SponsorLogo } from "@/app/lib/sponsor-logo";
+import { SponsorClickTarget } from "@/app/lib/sponsor-click-target";
+import { PromoCopyButton } from "@/app/dashboard/sponsors/promo-copy-button";
 import type { PublicSponsor } from "@/app/lib/sponsors-public";
 import { formatPromoDescription } from "@/app/lib/sponsor-promo";
 
@@ -121,14 +123,23 @@ export function TournamentJoinCard({
       <div className="flex flex-col gap-1 min-w-0 flex-1">
         <div className="flex items-center gap-2">
           {sponsor?.logo_url && (
-            <SponsorLogo src={sponsor.logo_url} alt={sponsor.name} height={36} />
+            <SponsorClickTarget
+              href={sponsor.click_url || `/dashboard?tournament=${id}&tab=sponsor`}
+              external={!!sponsor.click_url}
+              label={`Visit ${sponsor.name}`}
+              className="shrink-0 transition-opacity hover:opacity-80"
+            >
+              <SponsorLogo src={sponsor.logo_url} alt={sponsor.name} height={36} />
+            </SponsorClickTarget>
           )}
           <p className="text-xl sm:text-2xl md:text-3xl font-bold text-white leading-tight break-words">{name}</p>
         </div>
         {sponsor?.promo_code && (
-          <span className="inline-flex w-fit text-[13.5px] font-medium text-amber-300 bg-amber-950/40 border border-amber-800/50 rounded-lg px-3 py-0.5">
-            {formatPromoDescription(sponsor.promo_description, sponsor.promo_code) ?? `Promo: ${sponsor.promo_code}`}
-          </span>
+          <PromoCopyButton
+            code={sponsor.promo_code}
+            label={`${formatPromoDescription(sponsor.promo_description, sponsor.promo_code) ?? `Promo: ${sponsor.promo_code}`} · Copy`}
+            className="inline-flex w-fit text-left text-[13.5px] font-medium text-amber-300 bg-amber-950/40 border border-amber-800/50 rounded-lg px-3 py-0.5 hover:bg-amber-900/50 hover:text-amber-200 transition-colors"
+          />
         )}
         <span className="text-lg text-zinc-400">
           {count} in the pool · {teamAssignment === "auto_balance" ? "auto-balanced" : "snake draft"}

@@ -97,7 +97,19 @@ export function SponsorCard({ sponsor }: { sponsor: PublicSponsor }) {
       )}
 
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <SponsorLinks sponsor={sponsor} />
+        <div className="flex flex-wrap items-center gap-3">
+          {sponsor.click_url && (
+            <a
+              href={sponsor.click_url}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-on-accent hover:bg-indigo-500 transition-colors"
+            >
+              Visit {sponsor.name} ↗
+            </a>
+          )}
+          <SponsorLinks sponsor={sponsor} />
+        </div>
         {sponsor.promo_code && (
           <div className="flex items-center gap-2 flex-wrap">
             {promoText && <span className="text-sm text-zinc-400">{promoText}</span>}

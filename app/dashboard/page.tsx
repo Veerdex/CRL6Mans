@@ -25,6 +25,7 @@ import { getPublicSponsors, type PublicSponsor } from "@/app/lib/sponsors-public
 import { getPublicDesigns, type PublicDesign } from "@/app/lib/designs-public";
 import { cropStyle } from "@/app/lib/media-crop";
 import { SponsorLogo } from "@/app/lib/sponsor-logo";
+import { SponsorClickTarget } from "@/app/lib/sponsor-click-target";
 import { buildTimeline, nextTimelineEvent, projectedTeamCount, projectedEndIso, type TimelineItem } from "@/app/lib/tournament-timeline";
 import type { SeasonFormatConfig } from "@/app/dashboard/season/format-constants";
 import { TournamentDetailView } from "./tournament-detail";
@@ -415,8 +416,15 @@ export default async function DashboardPage({
                 </p>
               </div>
               <div className="flex items-center gap-2">
-                {activeEventSponsor?.logo_url && (
-                  <SponsorLogo src={activeEventSponsor.logo_url} alt={activeEventSponsor.name} height={40} />
+                {activeEventSponsor?.logo_url && activeTournament && (
+                  <SponsorClickTarget
+                    href={`/dashboard?tournament=${activeTournament.id}&tab=sponsor`}
+                    external={false}
+                    label={`About ${activeEventSponsor.name}`}
+                    className="shrink-0 transition-opacity hover:opacity-80"
+                  >
+                    <SponsorLogo src={activeEventSponsor.logo_url} alt={activeEventSponsor.name} height={40} />
+                  </SponsorClickTarget>
                 )}
                 <h2 className="text-3xl font-bold text-white truncate">{activeEventName}</h2>
               </div>
@@ -662,7 +670,14 @@ function EventCard({
         <div className="flex-1 min-w-0 space-y-2">
           <div className="flex items-center gap-2">
             {sponsor?.logo_url && (
-              <SponsorLogo src={sponsor.logo_url} alt={sponsor.name} height={48} />
+              <SponsorClickTarget
+                href={`${href}&tab=sponsor`}
+                external={false}
+                label={`About ${sponsor.name}`}
+                className="shrink-0 transition-opacity hover:opacity-80"
+              >
+                <SponsorLogo src={sponsor.logo_url} alt={sponsor.name} height={48} />
+              </SponsorClickTarget>
             )}
             <p className="text-2xl sm:text-3xl md:text-4xl font-bold text-white leading-tight break-words">{name}</p>
           </div>
