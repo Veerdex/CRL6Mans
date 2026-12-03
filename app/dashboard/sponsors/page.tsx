@@ -35,7 +35,7 @@ export default async function SponsorsPage() {
         ) : (
           <div className="grid gap-6 sm:grid-cols-2">
             {sponsors.map((s) => (
-              <SponsorCard key={s.id} sponsor={s} />
+              <SponsorCard key={s.id} sponsor={s} tracking={{ tournamentId: null }} />
             ))}
           </div>
         )}

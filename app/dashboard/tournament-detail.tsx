@@ -17,6 +17,7 @@ import { SponsorCard } from "@/app/lib/sponsor-display";
 import { EpicNotices } from "@/app/lib/epic-notices-block";
 import { cropStyle, type MediaCrop } from "@/app/lib/media-crop";
 import { SponsorLogo } from "@/app/lib/sponsor-logo";
+import { SponsorTrack } from "@/app/lib/sponsor-track";
 import { buildTimeline, buildStageStarts } from "@/app/lib/tournament-timeline";
 import { stageEmblem } from "@/app/lib/format-emblems";
 import { displayRatingFromRow, initialTeamRating } from "@/app/lib/rating";
@@ -379,6 +380,7 @@ export async function TournamentDetailView({
           )}
 
           {sponsor && (
+            <SponsorTrack sponsorId={sponsor.id} placement="tournament_line" tournamentId={tournamentId}>
             <Link
               href={`/dashboard?tournament=${tournamentId}&tab=sponsor`}
               className="flex items-center gap-2 text-[15px] text-zinc-500 hover:text-zinc-300 transition-colors pt-1"
@@ -389,6 +391,7 @@ export async function TournamentDetailView({
               )}
               <span className="text-white font-medium">{sponsor.name}</span>
             </Link>
+            </SponsorTrack>
           )}
         </div>
       )}
@@ -525,7 +528,7 @@ export async function TournamentDetailView({
 
       {tab === "sponsor" && sponsor && (
         <div className="space-y-4">
-          <SponsorCard sponsor={sponsor} />
+          <SponsorCard sponsor={sponsor} tracking={{ tournamentId }} />
         </div>
       )}
 

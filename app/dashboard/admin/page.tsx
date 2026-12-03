@@ -16,6 +16,7 @@ import { AdminNotificationToggles } from "./admin-notification-toggles";
 import { InsightsChart, type InsightsPoint } from "./insights-chart";
 import { FormatEditor, type SeasonFormatConfig } from "../season/format-editor";
 import { AdminSubSection } from "./admin-sub-section";
+import { SponsorEngagementSection } from "./sponsor-engagement-section";
 import { ACCESS_RANK } from "./access-levels";
 import { AdminTabsProvider, AdminSidebar, AdminSection, type SidebarSection } from "./admin-tabs";
 import { RegistrationCard } from "./registration-card";
@@ -1194,6 +1195,7 @@ export default async function AdminPage() {
         { id: "sponsors-list", label: "Sponsors", level: "director" },
         { id: "designs", label: "Designs", level: "director" },
         { id: "tab-manager", label: "Tab Manager", level: "director" },
+        { id: "engagement", label: "Engagement", level: "director" },
         { id: "theme-designer", label: "Theme Designer", level: "director" },
       ],
     },
@@ -1789,6 +1791,7 @@ export default async function AdminPage() {
           <SponsorsSection patreonUrl={(settings?.patreon_url as string | null) ?? null} />
           <DesignsAdminSection />
           <TabManagerAdminSection />
+          <SponsorEngagementSection />
           <ThemeDesignerAdminSection />
         </AdminSection>
       )}

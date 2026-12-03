@@ -26,6 +26,7 @@ import { CoinGrantToast } from "./coin-grant-toast";
 import { TeamCutToast } from "./team-cut-toast";
 import { NotificationPrompt } from "./notification-prompt";
 import { LogoutButton } from "./logout-button";
+import { SponsorTrack } from "@/app/lib/sponsor-track";
 import { OwnProfileButton } from "./own-profile-button";
 
 // iconOnly is honoured only by the desktop bottom row (sidebar footer / top-bar
@@ -414,7 +415,8 @@ export default async function DashboardLayout({ children }: { children: React.Re
           <span className="text-lg font-bold tracking-tight shrink-0"><AppTitle /></span>
           <TopNav items={groupedMainNav} />
           <div className="flex items-center gap-3 shrink-0">
-            {navSponsors.topNav?.type === "sponsor" && (
+            {navSponsors.topNav?.type === "sponsor" && navSponsors.topNav.sponsorId && (
+              <SponsorTrack sponsorId={navSponsors.topNav.sponsorId} placement="top_bar">
               <a
                 href={navSponsors.topNav.clickUrl || "/dashboard/sponsors"}
                 target={navSponsors.topNav.clickUrl ? "_blank" : undefined}
@@ -424,6 +426,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
               >
                 Sponsored by {navSponsors.topNav.name}
               </a>
+              </SponsorTrack>
             )}
             <NotificationButton />
             {/* Icon-only pair leads the cluster, matching the sidebar footer. */}
@@ -530,7 +533,8 @@ export default async function DashboardLayout({ children }: { children: React.Re
           </div>
         )}
 
-        {navSponsors.sideNav?.type === "sponsor" && (
+        {navSponsors.sideNav?.type === "sponsor" && navSponsors.sideNav.sponsorId && (
+          <SponsorTrack sponsorId={navSponsors.sideNav.sponsorId} placement="side_banner">
           <a
             href={navSponsors.sideNav.clickUrl || "/dashboard/sponsors"}
             target={navSponsors.sideNav.clickUrl ? "_blank" : undefined}
@@ -540,6 +544,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
           >
             Sponsored by {navSponsors.sideNav.name}
           </a>
+          </SponsorTrack>
         )}
 
         <div className="px-3 pb-2">

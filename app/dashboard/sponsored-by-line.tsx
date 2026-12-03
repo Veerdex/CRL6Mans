@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { getTabSponsor } from "@/app/lib/sponsors-public";
 import { SponsorLogo } from "@/app/lib/sponsor-logo";
+import { SponsorTrack } from "@/app/lib/sponsor-track";
 import type { NavTabKey } from "@/app/lib/nav-tabs";
 
 export async function SponsoredByLine({ tabKey }: { tabKey: NavTabKey }) {
@@ -17,7 +18,9 @@ export async function SponsoredByLine({ tabKey }: { tabKey: NavTabKey }) {
   );
 
   // Same rule as the top bar: the sponsor's site when they have one, else their card.
-  return sponsor.clickUrl ? (
+  return (
+    <SponsorTrack sponsorId={sponsor.id} placement="tab_line">
+    {sponsor.clickUrl ? (
     <a href={sponsor.clickUrl} target="_blank" rel="noopener noreferrer" className={className}>
       {body}
     </a>
@@ -25,5 +28,7 @@ export async function SponsoredByLine({ tabKey }: { tabKey: NavTabKey }) {
     <Link href="/dashboard/sponsors" className={className}>
       {body}
     </Link>
+    )}
+    </SponsorTrack>
   );
 }

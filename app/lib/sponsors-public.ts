@@ -39,6 +39,7 @@ export type NavVisual = {
   imageUrl: string;
   crop: ContentCrop["topNav"];
   clickUrl: string | null;
+  sponsorId: string | null;
 } | null;
 
 export type NavVisuals = {
@@ -97,6 +98,7 @@ export async function getNavVisuals(): Promise<NavVisuals> {
         imageUrl: sponsor[imageField] as string,
         crop: (sponsor.content_crop as ContentCrop | null)?.[cropKind],
         clickUrl: (sponsor.click_url as string | null) ?? null,
+        sponsorId: sponsor.id as string,
       };
     }
     const design = designId ? designById.get(designId) : null;
@@ -107,6 +109,7 @@ export async function getNavVisuals(): Promise<NavVisuals> {
         imageUrl: design[imageField] as string,
         crop: (design.content_crop as ContentCrop | null)?.[cropKind],
         clickUrl: null,
+        sponsorId: null,
       };
     }
     return null;
@@ -118,7 +121,7 @@ export async function getNavVisuals(): Promise<NavVisuals> {
   };
 }
 
-export type TabSponsor = { name: string; logoUrl: string | null; clickUrl: string | null };
+export type TabSponsor = { id: string; name: string; logoUrl: string | null; clickUrl: string | null };
 
 export async function getTabSponsor(tabKey: string): Promise<TabSponsor | null> {
   const { data: settings } = await supabaseAdmin
@@ -131,13 +134,14 @@ export async function getTabSponsor(tabKey: string): Promise<TabSponsor | null> 
 
   const { data: sponsor } = await supabaseAdmin
     .from("sponsors")
-    .select("name, logo_url, click_url")
+    .select("id, name, logo_url, click_url")
     .eq("id", sponsorId)
     .eq("status", "active")
     .single();
   if (!sponsor?.name) return null;
 
   return {
+    id: sponsor.id as string,
     name: sponsor.name as string,
     logoUrl: (sponsor.logo_url as string | null) ?? null,
     clickUrl: (sponsor.click_url as string | null) ?? null,

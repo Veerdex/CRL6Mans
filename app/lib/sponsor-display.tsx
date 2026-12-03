@@ -2,6 +2,41 @@ import { SponsorLogo } from "@/app/lib/sponsor-logo";
 import type { PublicSponsor } from "@/app/lib/sponsors-public";
 import { formatPromoDescription } from "@/app/lib/sponsor-promo";
 import { PromoCopyButton } from "@/app/dashboard/sponsors/promo-copy-button";
+import { SponsorTrack } from "@/app/lib/sponsor-track";
+import type { SponsorEventKind, SponsorPlacement } from "@/app/lib/sponsor-engagement";
+import type { ReactNode } from "react";
+
+// Where a card is counted from. Absent (the admin preview) means not counted.
+export type SponsorTracking = { tournamentId: string | null };
+
+function Tracked({
+  tracking,
+  sponsorId,
+  placement,
+  linkLabel,
+  clickKind,
+  children,
+}: {
+  tracking?: SponsorTracking;
+  sponsorId: string;
+  placement: SponsorPlacement;
+  linkLabel?: string;
+  clickKind?: Exclude<SponsorEventKind, "impression">;
+  children: ReactNode;
+}) {
+  if (!tracking) return <>{children}</>;
+  return (
+    <SponsorTrack
+      sponsorId={sponsorId}
+      placement={placement}
+      tournamentId={tracking.tournamentId}
+      linkLabel={linkLabel}
+      clickKind={clickKind}
+    >
+      {children}
+    </SponsorTrack>
+  );
+}
 
 function getYouTubeEmbedUrl(url: string): string | null {
   const patterns = [
@@ -30,14 +65,14 @@ export function SponsorVideo({ url, className }: { url: string; className?: stri
   return <video src={url} controls className={className} />;
 }
 
-export function SponsorLinks({ sponsor }: { sponsor: PublicSponsor }) {
+export function SponsorLinks({ sponsor, tracking }: { sponsor: PublicSponsor; tracking?: SponsorTracking }) {
   const links = sponsor.links.filter((l) => l.label && l.url);
   if (links.length === 0) return null;
   return (
     <div className="flex flex-wrap gap-3">
       {links.map((l, i) => (
+        <Tracked key={i} tracking={tracking} sponsorId={sponsor.id} placement="card_link" linkLabel={l.label}>
         <a
-          key={i}
           href={l.url}
           target="_blank"
           rel="noopener noreferrer"
@@ -45,6 +80,7 @@ export function SponsorLinks({ sponsor }: { sponsor: PublicSponsor }) {
         >
           {l.label}
         </a>
+        </Tracked>
       ))}
     </div>
   );
@@ -71,23 +107,27 @@ function SponsorHeader({ sponsor, clickable }: { sponsor: PublicSponsor; clickab
   );
 }
 
-export function SponsorCard({ sponsor }: { sponsor: PublicSponsor }) {
+export function SponsorCard({ sponsor, tracking }: { sponsor: PublicSponsor; tracking?: SponsorTracking }) {
   const promoText = formatPromoDescription(sponsor.promo_description, sponsor.promo_code);
 
   return (
     <div className="bg-zinc-900/90 border border-zinc-800 rounded-2xl p-6 space-y-4">
-      {sponsor.click_url ? (
-        <a
-          href={sponsor.click_url}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="group block w-fit"
-        >
-          <SponsorHeader sponsor={sponsor} clickable />
-        </a>
-      ) : (
-        <SponsorHeader sponsor={sponsor} />
-      )}
+      <Tracked tracking={tracking} sponsorId={sponsor.id} placement="card_header">
+        {sponsor.click_url ? (
+          <a
+            href={sponsor.click_url}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="group block w-fit"
+          >
+            <SponsorHeader sponsor={sponsor} clickable />
+          </a>
+        ) : (
+          <div>
+            <SponsorHeader sponsor={sponsor} />
+          </div>
+        )}
+      </Tracked>
 
       {sponsor.phrase && <p className="text-sm text-zinc-400 italic">{sponsor.phrase}</p>}
       {sponsor.overview && <p className="text-sm text-zinc-300 leading-relaxed">{sponsor.overview}</p>}
@@ -99,6 +139,7 @@ export function SponsorCard({ sponsor }: { sponsor: PublicSponsor }) {
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex flex-wrap items-center gap-3">
           {sponsor.click_url && (
+            <Tracked tracking={tracking} sponsorId={sponsor.id} placement="card_visit">
             <a
               href={sponsor.click_url}
               target="_blank"
@@ -107,13 +148,16 @@ export function SponsorCard({ sponsor }: { sponsor: PublicSponsor }) {
             >
               Visit {sponsor.name} ↗
             </a>
+            </Tracked>
           )}
-          <SponsorLinks sponsor={sponsor} />
+          <SponsorLinks sponsor={sponsor} tracking={tracking} />
         </div>
         {sponsor.promo_code && (
           <div className="flex items-center gap-2 flex-wrap">
             {promoText && <span className="text-sm text-zinc-400">{promoText}</span>}
-            <PromoCopyButton code={sponsor.promo_code} />
+            <Tracked tracking={tracking} sponsorId={sponsor.id} placement="card_promo" clickKind="promo_copy">
+              <PromoCopyButton code={sponsor.promo_code} />
+            </Tracked>
           </div>
         )}
       </div>
