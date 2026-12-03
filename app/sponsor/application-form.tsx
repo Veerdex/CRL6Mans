@@ -11,8 +11,10 @@ const input =
 
 function Section({ n, title, children }: { n: number; title: string; children: ReactNode }) {
   return (
-    <fieldset className="relative z-10 space-y-4 rounded-xl border border-zinc-800 bg-zinc-900 p-5">
-      <legend className="px-1 text-sm font-semibold text-white">
+    // A floated legend sits inside the box; by default it straddles the top
+    // border, which the opaque background cuts in half.
+    <fieldset className="relative z-10 space-y-4 rounded-xl border border-zinc-800 bg-zinc-900 p-5 [&>legend+*]:clear-both">
+      <legend className="float-left w-full text-sm font-semibold text-white">
         {n}. {title}
       </legend>
       {children}
