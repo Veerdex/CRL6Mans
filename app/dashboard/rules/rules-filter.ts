@@ -7,12 +7,12 @@ export type RulesContext = {
   hasPlayoffs?: boolean;
   minMmr2v2?: number | null;
   minMmr3v3?: number | null;
-  teamSize: number;
+  /** Absent on the general rulebook, which isn't tied to one event's size. */
+  teamSize?: number;
 };
 
-// Seasons are always 3v3 (see app/lib/team-size.ts).
 export function seasonRulesContext(minMmr2v2: number | null, minMmr3v3: number | null): RulesContext {
-  return { scope: "season", minMmr2v2, minMmr3v3, teamSize: 3 };
+  return { scope: "season", minMmr2v2, minMmr3v3 };
 }
 
 export function tournamentRulesContext(
@@ -94,7 +94,8 @@ export function filterRulesMarkdown(markdown: string, ctx: RulesContext): string
     kept.push(content);
   }
 
-  let result = kept.join("\n\n").replaceAll(GAMEMODE_TOKEN, `${ctx.teamSize}v${ctx.teamSize}`);
+  const gamemode = ctx.teamSize ? `${ctx.teamSize}v${ctx.teamSize}` : "1v1, 2v2 or 3v3 — set by each event";
+  let result = kept.join("\n\n").replaceAll(GAMEMODE_TOKEN, gamemode);
 
   const subject = ctx.scope === "tournament" ? "This tournament" : "This season";
   if (ctx.minMmr2v2 || ctx.minMmr3v3) {
