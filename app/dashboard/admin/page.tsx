@@ -17,6 +17,7 @@ import { InsightsChart, type InsightsPoint } from "./insights-chart";
 import { FormatEditor, type SeasonFormatConfig } from "../season/format-editor";
 import { AdminSubSection } from "./admin-sub-section";
 import { SponsorEngagementSection } from "./sponsor-engagement-section";
+import { SponsorApplicationsSection } from "./sponsor-applications-section";
 import { ACCESS_RANK } from "./access-levels";
 import { AdminTabsProvider, AdminSidebar, AdminSection, type SidebarSection } from "./admin-tabs";
 import { RegistrationCard } from "./registration-card";
@@ -1193,6 +1194,7 @@ export default async function AdminPage() {
       label: "Sponsors",
       subTabs: [
         { id: "sponsors-list", label: "Sponsors", level: "director" },
+        { id: "applications", label: "Applications", level: "director" },
         { id: "designs", label: "Designs", level: "director" },
         { id: "tab-manager", label: "Tab Manager", level: "director" },
         { id: "engagement", label: "Engagement", level: "director" },
@@ -1792,6 +1794,7 @@ export default async function AdminPage() {
           <DesignsAdminSection />
           <TabManagerAdminSection />
           <SponsorEngagementSection />
+          <SponsorApplicationsSection />
           <ThemeDesignerAdminSection />
         </AdminSection>
       )}
