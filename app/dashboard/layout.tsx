@@ -147,7 +147,7 @@ const ALL_NAV: Record<string, NavItem> = {
   },
   sponsors: {
     href: "/dashboard/sponsors",
-    label: "Sponsors",
+    label: "Sponsor",
     icon: <svg key="sponsors-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M20 12v10H4V12"/><path d="M2 7h20v5H2z"/><path d="M12 22V7"/><path d="M12 7H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7z"/><path d="M12 7h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7z"/></svg>,
   },
   media: {
@@ -254,6 +254,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
     hasTeams,
     hasLiveBracket,
     hasPodium,
+    hasSponsors,
     needsPlatformClaim,
     decorations,
   } = await loadDashboardChrome(userId);
@@ -291,7 +292,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
     "media",
     "wagers", // always visible — Westside Wages standings persist between events
     "game",
-    "sponsors", // always visible — it carries the "Become a Sponsor" link
+    ...(hasSponsors ? ["sponsors"] : []),
     "patreon",
     // Adjacent on purpose: both are icon-only utility tabs and BOTTOM_KEYS
     // pulls them out of the main nav as a pair, in this order.
@@ -305,7 +306,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
   // draft/team/wager access, just enough to browse and manage their own theme.
   let navKeys: string[];
   if (isGuest) {
-    navKeys = ["home", "stats", "media", "sponsors", "patreon", "settings"];
+    navKeys = ["home", "stats", "media", ...(hasSponsors ? ["sponsors"] : []), "patreon", "settings"];
   } else if (status === "approved") {
     navKeys = [
       "home",

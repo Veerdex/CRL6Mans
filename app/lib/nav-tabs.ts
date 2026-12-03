@@ -17,7 +17,7 @@ export const NAV_TAB_OPTIONS = [
   { key: "scrims", label: "Scrims" },
   { key: "wagers", label: "Wagers" },
   { key: "game", label: "Game" },
-  { key: "sponsors", label: "Sponsors" },
+  { key: "sponsors", label: "Sponsor" },
   { key: "media", label: "Media" },
   { key: "fantasy", label: "Fantasy" },
   { key: "patreon", label: "Support Us" },
